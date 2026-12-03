@@ -1,0 +1,15 @@
+<section id="architecture" class="alt">
+<p class="eyebrow">데이터 아키텍처</p>
+<h2>원본은 그대로 두고, 새 스키마로 옮긴다</h2>
+<div class="flow">
+<div class="step fade-up"><p class="tag">① 원본</p><h3>techmarket</h3><p>테이블 10개 · 약 2만 1천 건<br>읽기만 (수정·삭제 없음)</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#16213A;width:40px;height:32px"></x-shape></div>
+<div class="step accent fade-up d1"><p class="tag" style="color:#F0A46B">② 정제·이관</p><h3>3_migrate.sql</h3><p>BEGIN … COMMIT 한 트랜잭션<br>고칠 것 · 지울 것 · 보류할 것</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#16213A;width:40px;height:32px"></x-shape></div>
+<div class="step fade-up d2"><p class="tag">③ 새 스키마</p><h3>techmarket_new</h3><p>테이블 17개 · PK·FK·UNIQUE·CHECK·트리거<br>+ hold_record 보류함</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#16213A;width:40px;height:32px"></x-shape></div>
+<div class="step fade-up d3"><p class="tag">④ 활용</p><h3>R1~R7 리포트</h3><p>SELECT만<br>기준일 2026-12-03 고정</p></div>
+</div>
+<p class="note">실행 순서: 2_schema_new.sql → 3_migrate.sql → 5_verify.sql(무결성 검증) → 4_reports.sql</p>
+<aside>원본을 지우지 않아서 이관 기준이 바뀌면 언제든 다시 실행할 수 있습니다. 판단이 필요한 데이터는 지우지 않고 보류함에 이유와 함께 남겼습니다.</aside>
+</section>

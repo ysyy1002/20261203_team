@@ -1,0 +1,7 @@
+<section id="migration" class="alt">
+<p class="eyebrow">정제·이관 결과</p>
+<h2 style="margin-bottom:32px">고칠 것 · 지울 것 · 보류할 것</h2>
+<table class="tbl small"><tr><th>테이블</th><th class="num">원본</th><th class="num">이관</th><th class="num">보류</th><th>주요 고침</th></tr><tr><td>회원</td><td class='num'>500</td><td class='num hl'>457</td><td class='num'>43</td><td>등급·포인트·날짜 표기 통일, 비밀번호 해시</td></tr><tr><td>상품</td><td class='num'>300</td><td class='num hl'>300</td><td class='num'>0</td><td>가격 숫자화 160, 판매가·재고 보정</td></tr><tr><td>쿠폰</td><td class='num'>50</td><td class='num hl'>39</td><td class='num'>11</td><td>24→25 번호 복구, 할인종류 통일</td></tr><tr><td>주문</td><td class='num'>3,000</td><td class='num hl'>1,202</td><td class='num'>1,798</td><td>총액 재계산 606, 할인 재계산 342</td></tr><tr><td>결제</td><td class='num'>3,220</td><td class='num hl'>961</td><td class='num'>758</td><td>대기·실패 1,501건 삭제, 금액 재계산</td></tr><tr><td>배송</td><td class='num'>2,790</td><td class='num hl'>690</td><td class='num'>2,100</td><td>CJ→CJ대한통운, 상태 통일</td></tr><tr><td>리뷰</td><td class='num'>1,500</td><td class='num hl'>59</td><td class='num'>1,441</td><td>주문상품과 1:1 연결</td></tr><tr><td>장바구니</td><td class='num'>1,350</td><td class='num hl'>778</td><td class='num'>0</td><td>같은 상품 합침, 수량 0 이하 삭제</td></tr></table>
+<p class="note">고칠 것 = 모양만 틀림 · 지울 것 = 의미 없음 · 보류할 것 = 사람이 판단 → hold_record에 원본과 이유 7,869건</p>
+<aside>보류가 많은 이유는 결제 기록 없이 결제완료 이후 상태인 주문 1,167건을 지어낼 수도, 지울 수도 없어서입니다. 그 주문에 딸린 배송·리뷰도 함께 보류됐습니다.</aside>
+</section>

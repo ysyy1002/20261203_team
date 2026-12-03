@@ -1,0 +1,11 @@
+<section id="diagnose" class="alt">
+<p class="eyebrow">진단 1</p>
+<h2>규칙 60개를 쿼리로 대조했다</h2>
+<div class="row">
+<div class="card"><p class="big">60<span class="unit">개</span></p><h3>문제 항목</h3><p>테이블 10개 전부에서 비즈니스 규칙 위반</p></div>
+<div class="card blue"><p class="big">7<span class="unit">/10</span></p><h3>PK 없는 테이블</h3><p>주문·결제·배송·리뷰·쿠폰·카테고리·장바구니</p></div>
+<div class="card gray"><p class="big">0<span class="unit">개</span></p><h3>FK</h3><p>없는 회원의 주문 218건, 없는 상품의 주문상품 590건</p></div>
+</div>
+<p class="note">찾는 쿼리는 네 가지 모양: 중복(GROUP BY … HAVING) · 범위(CHECK 위반) · 짝 없음(LEFT JOIN … IS NULL) · 표기 혼재(DISTINCT)</p>
+<aside>보고서 report_1_problems.md에 60개 문제와 근거 쿼리, 건수, 해결 방안을 모두 정리했습니다.</aside>
+</section>

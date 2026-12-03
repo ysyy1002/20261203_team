@@ -1,0 +1,63 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T07:57:26Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "테크마켓 DB 진단·재설계·이관 발표",
+ "order": [
+  "cover",
+  "background",
+  "diagnose",
+  "top-problems",
+  "architecture",
+  "erd",
+  "erd-changes",
+  "integrity",
+  "verify",
+  "migration",
+  "holds",
+  "r1",
+  "r2-r3",
+  "r4-r5",
+  "r6-r7",
+  "next"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "배경과 기존 DB 진단: 민원이 데이터 어디서 생기는지 건수로 보여 준다",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "새 설계: 데이터 아키텍처와 ERD, 규칙을 DB 제약조건으로 바꾼 내용",
+   "start": "architecture"
+  },
+  "s3": {
+   "description": "무결성 검증과 정제·이관 결과",
+   "start": "integrity"
+  },
+  "s4": {
+   "description": "새 스키마에서 뽑은 R1~R7 리포트와 다음 할 일",
+   "start": "r1"
+  }
+ },
+ "faces": {
+  "noto-sans-kr": {
+   "family": "Noto Sans KR",
+   "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+  },
+  "jetbrains-mono": {
+   "family": "JetBrains Mono",
+   "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

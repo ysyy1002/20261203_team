@@ -1,0 +1,6 @@
+<section id="holds">
+<p class="eyebrow">보류 사유 TOP 9</p>
+<h2 style="margin-bottom:32px">지우지 않고, 이유와 함께 남겼다</h2>
+<table class="tbl small"><tr><th>원본</th><th>보류 이유</th><th class="num">건수</th></tr><tr><td class='mono'>delivery</td><td>결제되지 않은(또는 이관되지 않은) 주문의 배송</td><td class='num hl'>1,860</td></tr><tr><td class='mono'>review</td><td>구매·배송완료 근거 없음(사지 않았거나 배송 전)</td><td class='num hl'>660</td></tr><tr><td class='mono'>order_detail</td><td>없는 상품(상품 테이블에 없음)</td><td class='num hl'>590</td></tr><tr><td class='mono'>payment</td><td>이관되지 않은(없는·보류) 주문의 성공 결제</td><td class='num hl'>518</td></tr><tr><td class='mono'>orders</td><td>없는 회원 또는 보류된 회원의 주문</td><td class='num hl'>497</td></tr><tr><td class='mono'>order_detail</td><td>수량 0 이하</td><td class='num hl'>371</td></tr><tr><td class='mono'>review</td><td>탈퇴 회원의 리뷰(노출 정책 결정 필요)</td><td class='num hl'>324</td></tr><tr><td class='mono'>member.coupon_list</td><td>없는 쿠폰 번호가 발급 목록에 있음</td><td class='num hl'>310</td></tr><tr><td class='mono'>orders.coupon</td><td>쿠폰 근거 없는 할인(없는/보류된 쿠폰, 기간·최소금액 불충족) → 할인 0으로 이관</td><td class='num hl'>308</td></tr></table>
+<aside>SELECT source_table, reason, raw FROM techmarket_new.hold_record 로 원본 행 전체를 JSON으로 확인할 수 있습니다.</aside>
+</section>

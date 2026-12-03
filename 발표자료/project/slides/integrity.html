@@ -1,0 +1,6 @@
+<section id="integrity">
+<p class="eyebrow">무결성 검증 항목</p>
+<h2 style="margin-bottom:32px">비즈니스 규칙 → DB 제약조건</h2>
+<table class="tbl small"><tr><th>비즈니스 규칙</th><th>DB가 지키는 방법</th></tr><tr><td>이메일은 회원마다 하나</td><td class='mono'>email UNIQUE NOT NULL</td></tr><tr><td>등급 4가지, 포인트 0 이상</td><td class='mono'>CHECK (grade IN …), CHECK (point >= 0)</td></tr><tr><td>카테고리 최대 3단계·순환 금지</td><td class='mono'>depth 1~3 + 트리거</td></tr><tr><td>판매가 ≤ 정가, 재고 ≥ 0, 재고 0 → 품절</td><td class='mono'>CHECK + 트리거</td></tr><tr><td>정률 1~100%, 시작일 ≤ 종료일</td><td class='mono'>CHECK</td></tr><tr><td>쿠폰 1장 = 주문 1건, 내 쿠폰만</td><td class='mono'>orders.member_coupon_id UNIQUE + 복합 FK</td></tr><tr><td>할인액 ≤ 주문금액</td><td class='mono'>CHECK (discount_amount <= total_amount)</td></tr><tr><td>주문 1건에 결제 1건</td><td class='mono'>payment.order_id UNIQUE</td></tr><tr><td>결제 시각 ≥ 주문 시각, 출고일 ≥ 결제일</td><td class='mono'>트리거</td></tr><tr><td>결제된 주문만 배송</td><td class='mono'>delivery FK → payment(order_id)</td></tr><tr><td>운송장은 택배사 안에서 중복 X</td><td class='mono'>UNIQUE (courier_id, tracking_no)</td></tr><tr><td>산 사람만 리뷰, 1개당 1번, 평점 1~5</td><td class='mono'>order_item_id UNIQUE + 트리거 + CHECK</td></tr><tr><td>장바구니 같은 상품 한 줄</td><td class='mono'>PRIMARY KEY (member_id, product_id)</td></tr></table>
+<aside>코드에서 검사하지 않아도, 어떤 앱이 어떤 SQL을 보내도 DB가 직접 막습니다. 테이블 두 개를 비교해야 하는 규칙은 CHECK로는 안 돼서 트리거를 썼습니다.</aside>
+</section>

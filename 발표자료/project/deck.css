@@ -1,0 +1,46 @@
+section{padding:128px;background:#F6F4EF;color:#16213A;font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.alt{background:#ECE8DF}
+section.dark{background:#16213A;color:#F6F4EF}
+section.foot{padding:128px 128px 160px}
+.eyebrow{font-size:24px;font-weight:700;color:#A84F18;letter-spacing:0.08em;margin:0 0 16px}
+.dark .eyebrow{color:#F0A46B}
+h1{font-size:96px;font-weight:900;line-height:1.12;margin:0;color:#F6F4EF}
+h2{font-size:56px;font-weight:800;line-height:1.2;margin:0 0 48px;color:#16213A}
+h3{font-size:32px;font-weight:700;line-height:1.3;margin:0 0 12px;color:#16213A}
+p{font-size:28px;line-height:1.5;margin:0;color:#4A5265}
+.dark p{color:#C9D1E0}
+.lead{font-size:32px;color:#4A5265}
+.row{display:flex;gap:32px}
+.col{display:flex;flex-direction:column;gap:24px}
+.card{flex:1;background:#FBFAF7;border-top:6px solid #A84F18;padding:32px 32px 36px}
+.alt .card{background:#F6F4EF}
+.card.blue{border-top-color:#2F5DA8}
+.card.gray{border-top-color:#8A8F9C}
+.card p{font-size:26px}
+.big{font-size:96px;font-weight:900;line-height:1;margin:0 0 16px;color:#A84F18}
+.card.blue .big{color:#2F5DA8}
+.card.gray .big{color:#4A5265}
+.unit{font-size:36px;font-weight:700}
+table.tbl{border-collapse:collapse;width:100%}
+.tbl th{font-size:24px;font-weight:700;text-align:left;padding:14px 18px;background:#16213A;color:#F6F4EF}
+.tbl td{font-size:24px;padding:12px 18px;border-bottom:1px solid #D8D2C4;color:#16213A;vertical-align:top}
+.tbl td.num,.tbl th.num{text-align:right}
+.tbl td.hl{color:#A84F18;font-weight:700}
+.tbl.small td,.tbl.small th{font-size:24px;padding:9px 16px}
+code,.mono{font-family:'JetBrains Mono','Courier New',monospace;font-size:0.9em}
+.footer{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#6B7080}
+.dark .footer{color:#9AA4B8}
+.flow{display:flex;align-items:stretch;gap:20px}
+.step{flex:1;background:#FBFAF7;padding:28px;border:2px solid #16213A}
+.step.accent{background:#16213A}
+.step.accent h3{color:#F6F4EF}
+.step.accent p{color:#C9D1E0}
+.step p{font-size:24px}
+.arrow{width:44px;display:flex;align-items:center;justify-content:center}
+.tag{font-size:24px;font-weight:700;color:#A84F18;margin:0 0 8px}
+.note{font-size:24px;color:#6B7080;margin-top:24px}
+.erd-img{width:1664px;height:690px;object-fit:contain;background:#FFFFFF;border:1px solid #D8D2C4}
+.chart{width:1664px;height:560px}
+.fade-up{animation:fadeUp 0.6s ease-out both}
+.d1{animation-delay:0.15s}.d2{animation-delay:0.3s}.d3{animation-delay:0.45s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
