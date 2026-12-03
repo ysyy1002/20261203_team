@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테크마켓 기존 DB 문제점 보고서</title><style>
+:root{--bg:#f7f6f2;--panel:#fdfdfb;--ink:#16213a;--muted:#4a5568;--line:#d5d9e2;--navy:#0b1f4b;--accent:#c80f55;--code:#eef0f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1729;--panel:#16213a;--ink:#e8ebf2;--muted:#a9b4c8;--line:#2a3a5c;--navy:#9fb7ff;--accent:#ff7aa8;--code:#1c2a48}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--line);font-size:13px}
+nav b{display:block;margin-bottom:8px;color:var(--muted);font-weight:600}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:3px 6px;border-radius:6px}
+nav a:hover{background:var(--code)}
+nav a.l3{padding-left:16px;color:var(--muted)}
+main{padding:40px 48px 80px;min-width:0}
+h1{font-size:32px;line-height:1.25;color:var(--navy);margin:0 0 8px}
+h2{font-size:24px;color:var(--navy);margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}
+h4{font-size:16px;margin:28px 0 6px;color:var(--accent)}
+h2,h3,h4{scroll-margin-top:16px}
+p,li{max-width:80ch}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+pre code{background:none;padding:0;font-size:inherit}
+.c{color:#6b7a99;font-style:italic}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel);position:sticky;top:0;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto;margin:12px 0}
+.meta{color:var(--muted);font-size:14px;margin:0 0 24px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
+</style></head>
+<body><div class="wrap"><nav aria-label="목차"><b>목차</b><a class="l2" href="#1-원본-테이블-건수">1. 원본 테이블 건수</a><a class="l2" href="#2-문제-요약">2. 문제 요약</a><a class="l2" href="#3-기존-erd">3. 기존 ERD</a><a class="l2" href="#4-항목별-상세-문제-근거-쿼리-건수-해결-방안">4. 항목별 상세 (문제 / 근거 쿼리 / 건수 / 해결 방안)</a><a class="l3" href="#구조">구조</a><a class="l3" href="#회원">회원</a><a class="l3" href="#카테고리">카테고리</a><a class="l3" href="#상품">상품</a><a class="l3" href="#쿠폰">쿠폰</a><a class="l3" href="#주문">주문</a><a class="l3" href="#주문상세">주문상세</a><a class="l3" href="#결제">결제</a><a class="l3" href="#배송">배송</a><a class="l3" href="#리뷰">리뷰</a><a class="l3" href="#장바구니">장바구니</a><a class="l2" href="#부록-날짜-해석-보조-함수">부록. 날짜 해석 보조 함수</a></nav>
+<main><h1>테크마켓 기존 DB 문제점 보고서</h1><p class="meta">원본 파일: techmarket/output/01_기존DB_문제점보고서.md · 2026-12-03 생성</p>
+<ul><li>진단일: 2026-12-03  /  대상: <code>techmarket</code> 스키마(원본, 변경 없음)</li><li>진단 항목 90개 중 <b>90개에서 문제 발견</b></li><li>조치 구분: 경고 4개, 보류 21개, 삭제 11개, 설계 6개, 수정 48개</li><li><b>삭제</b>: 규칙상 존재할 수 없고 보관 가치도 없는 행</li><li><b>수정</b>: 규칙에 따라 기계적으로 고칠 수 있는 값(형식, 코드, 재계산)</li><li><b>보류</b>: 돈·법정 보관 기록이라 지울 수 없고, 판단 근거가 없어 고칠 수도 없는 행 → <code>tm_mig.mig_log</code> 에 원본 보관</li><li><b>경고</b>: 과거 거래라 되돌릴 수 없어 그대로 옮기되 목록으로 남기는 것(신규 데이터는 제약으로 차단)</li><li><b>설계</b>: 새 스키마 구조로 해결</li></ul>
+<h2 id="1-원본-테이블-건수">1. 원본 테이블 건수</h2>
+<div class="tbl"><table><thead><tr><th>테이블</th><th class="n">건수</th></tr></thead><tbody><tr><td>cart</td><td class="n">1,350</td></tr><tr><td>category</td><td class="n">31</td></tr><tr><td>coupon</td><td class="n">50</td></tr><tr><td>delivery</td><td class="n">2,790</td></tr><tr><td>member</td><td class="n">500</td></tr><tr><td>order_detail</td><td class="n">8,870</td></tr><tr><td>orders</td><td class="n">3,000</td></tr><tr><td>payment</td><td class="n">3,220</td></tr><tr><td>product</td><td class="n">300</td></tr><tr><td>review</td><td class="n">1,500</td></tr></tbody></table></div>
+<h2 id="2-문제-요약">2. 문제 요약</h2>
+<div class="tbl"><table><thead><tr><th>ID</th><th>영역</th><th>문제</th><th class="n">건수</th><th>조치</th></tr></thead><tbody><tr><td>S01</td><td>구조</td><td>PK가 없는 테이블</td><td class="n">7</td><td>설계</td></tr><tr><td>S02</td><td>구조</td><td>FK가 하나도 없음 → 고아 데이터 발생</td><td class="n">10</td><td>설계</td></tr><tr><td>S03</td><td>구조</td><td>날짜·금액·포인트를 문자열(VARCHAR)로 저장</td><td class="n">13</td><td>설계</td></tr><tr><td>S04</td><td>구조</td><td>중복 저장(반정규화) 컬럼: 주문자명·연락처, 상품명, 작성자명, 카테고리명, 배송 주소</td><td class="n">7</td><td>설계</td></tr><tr><td>S05</td><td>구조</td><td>member.coupon_list 에 쿠폰ID를 콤마로 나열(제1정규형 위반)</td><td class="n">318</td><td>설계</td></tr><tr><td>S06</td><td>구조</td><td>포인트 적립·사용 내역 테이블 없음 / 주문 상태 이력 없음 / 판매자·택배사 마스터 없음</td><td class="n">4</td><td>설계</td></tr><tr><td>M01</td><td>회원</td><td>이메일 중복(다른 사람이 같은 이메일)</td><td class="n">37</td><td>보류</td></tr><tr><td>M02</td><td>회원</td><td>이메일 형식 오류(@ 누락)</td><td class="n">6</td><td>수정</td></tr><tr><td>M03</td><td>회원</td><td>비밀번호 원문 저장</td><td class="n">500</td><td>수정</td></tr><tr><td>M04</td><td>회원</td><td>등급 값이 표준(BRONZE/SILVER/GOLD/VIP)이 아님(한글·소문자·일반·NULL·빈값)</td><td class="n">318</td><td>수정</td></tr><tr><td>M05</td><td>회원</td><td>포인트가 숫자 형식 아님(콤마, &#x27;P&#x27; 접미사)</td><td class="n">184</td><td>수정</td></tr><tr><td>M06</td><td>회원</td><td>포인트 음수</td><td class="n">107</td><td>수정</td></tr><tr><td>M07</td><td>회원</td><td>탈퇴여부 표기 혼재(Y/N/1/0/NULL)</td><td class="n">173</td><td>수정</td></tr><tr><td>M08</td><td>회원</td><td>생년월일·가입일 형식 5종 혼재 / &#x27;미입력&#x27;</td><td class="n">420</td><td>수정</td></tr><tr><td>M09</td><td>회원</td><td>전화번호를 BIGINT로 저장해 앞자리 0 유실</td><td class="n">500</td><td>수정</td></tr><tr><td>C01</td><td>카테고리</td><td>cat_id 중복(ID 3이 두 행)</td><td class="n">1</td><td>삭제</td></tr><tr><td>C02</td><td>카테고리</td><td>순환 참조(3 &#x27;노트북&#x27; ↔ 29 &#x27;노트북 &#x27;)</td><td class="n">2</td><td>수정</td></tr><tr><td>C03</td><td>카테고리</td><td>존재하지 않는 부모 참조(99)</td><td class="n">1</td><td>수정</td></tr><tr><td>C04</td><td>카테고리</td><td>같은 의미 카테고리 중복(가전 1/27, 디지털 2/디지털기기 28)</td><td class="n">2</td><td>수정</td></tr><tr><td>C05</td><td>카테고리</td><td>사용여부 표기 혼재(Y/y/1/N)</td><td class="n">14</td><td>수정</td></tr><tr><td>P01</td><td>상품</td><td>존재하지 않는 카테고리 참조</td><td class="n">4</td><td>수정</td></tr><tr><td>P02</td><td>상품</td><td>category 텍스트와 cat_id가 가리키는 카테고리 불일치</td><td class="n">64</td><td>수정</td></tr><tr><td>P03</td><td>상품</td><td>정가가 문자열(콤마·&#x27;원&#x27; 포함)</td><td class="n">160</td><td>수정</td></tr><tr><td>P04</td><td>상품</td><td>판매가 &gt; 정가</td><td class="n">32</td><td>수정</td></tr><tr><td>P05</td><td>상품</td><td>판매가 0 이하</td><td class="n">5</td><td>수정</td></tr><tr><td>P06</td><td>상품</td><td>재고 음수</td><td class="n">40</td><td>수정</td></tr><tr><td>P07</td><td>상품</td><td>상태값 혼재(SALE/soldout/1/중지)</td><td class="n">155</td><td>수정</td></tr><tr><td>P08</td><td>상품</td><td>재고가 있는데 &#x27;품절&#x27;</td><td class="n">97</td><td>수정</td></tr><tr><td>P09</td><td>상품</td><td>같은 판매자가 여러 이름(공백 차이: &#x27;디지털 몰&#x27;, &#x27;테크샵 &#x27;)</td><td class="n">2</td><td>수정</td></tr><tr><td>P10</td><td>상품</td><td>주문상세에만 있고 상품 마스터에 없는 상품(ID 301~400)</td><td class="n">100</td><td>수정</td></tr><tr><td>K01</td><td>쿠폰</td><td>coupon_id 중복(24 두 개, 25 없음)</td><td class="n">1</td><td>수정</td></tr><tr><td>K02</td><td>쿠폰</td><td>할인유형 표기 혼재(%/rate/RATE/AMT/원)</td><td class="n">40</td><td>수정</td></tr><tr><td>K03</td><td>쿠폰</td><td>정률 할인율 범위 밖(150, 120, -10)</td><td class="n">4</td><td>보류</td></tr><tr><td>K04</td><td>쿠폰</td><td>시작일 &gt; 종료일</td><td class="n">7</td><td>보류</td></tr><tr><td>K05</td><td>쿠폰</td><td>최소주문금액 NULL</td><td class="n">7</td><td>수정</td></tr><tr><td>O01</td><td>주문</td><td>order_id 중복(서로 다른 주문이 같은 ID)</td><td class="n">3</td><td>보류</td></tr><tr><td>O02</td><td>주문</td><td>회원 없는 주문(member_id NULL)</td><td class="n">36</td><td>보류</td></tr><tr><td>O03</td><td>주문</td><td>존재하지 않는 회원 참조(ID 501~700)</td><td class="n">218</td><td>보류</td></tr><tr><td>O04</td><td>주문</td><td>주문 상태값 혼재(숫자 3/5, PAID/SHIPPING/DONE, 주문완료)</td><td class="n">1,502</td><td>수정</td></tr><tr><td>O05</td><td>주문</td><td>주문 총액 ≠ 주문상품 금액 합계</td><td class="n">453</td><td>수정</td></tr><tr><td>O06</td><td>주문</td><td>주문 총액 0 이하</td><td class="n">62</td><td>수정</td></tr><tr><td>O07</td><td>주문</td><td>할인액 &gt; 주문금액</td><td class="n">206</td><td>보류</td></tr><tr><td>O08</td><td>주문</td><td>할인액 음수</td><td class="n">5</td><td>보류</td></tr><tr><td>O09</td><td>주문</td><td>존재하지 않는 쿠폰 참조</td><td class="n">163</td><td>보류</td></tr><tr><td>O10</td><td>주문</td><td>쿠폰 없이 할인</td><td class="n">83</td><td>보류</td></tr><tr><td>O11</td><td>주문</td><td>쿠폰 사용기간 밖에서 사용</td><td class="n">621</td><td>경고</td></tr><tr><td>O12</td><td>주문</td><td>쿠폰 최소주문금액 미달</td><td class="n">29</td><td>경고</td></tr><tr><td>O13</td><td>주문</td><td>같은 회원이 같은 쿠폰을 여러 주문에 사용</td><td class="n">10</td><td>경고</td></tr><tr><td>O14</td><td>주문</td><td>주문자명이 회원 이름과 다름(반정규화 불일치)</td><td class="n">219</td><td>수정</td></tr><tr><td>O15</td><td>주문</td><td>주문일시·연락처 형식 혼재</td><td class="n">2,752</td><td>수정</td></tr><tr><td>O16</td><td>주문</td><td>결제완료 이후 상태인데 완료된 결제가 없음(예: 배송완료인데 결제 없음)</td><td class="n">1,244</td><td>보류</td></tr><tr><td>O17</td><td>주문</td><td>취소 주문인데 결제가 &#x27;완료&#x27;로 남아 있음</td><td class="n">129</td><td>수정</td></tr><tr><td>O18</td><td>주문</td><td>주문 상태와 배송 상태 불일치(예: 배송준비 주문에 배송완료 배송)</td><td class="n">582</td><td>수정</td></tr><tr><td>D01</td><td>주문상세</td><td>존재하지 않는 주문 참조</td><td class="n">8</td><td>삭제</td></tr><tr><td>D02</td><td>주문상세</td><td>존재하지 않는 상품 참조</td><td class="n">590</td><td>수정</td></tr><tr><td>D03</td><td>주문상세</td><td>수량 0</td><td class="n">146</td><td>삭제</td></tr><tr><td>D04</td><td>주문상세</td><td>수량 음수(반품 라인 추정)</td><td class="n">249</td><td>보류</td></tr><tr><td>D07</td><td>주문상세</td><td>수량 이상치(999: 입력 기본값 추정)</td><td class="n">149</td><td>보류</td></tr><tr><td>D05</td><td>주문상세</td><td>소계 ≠ 단가 × 수량</td><td class="n">842</td><td>수정</td></tr><tr><td>D06</td><td>주문상세</td><td>같은 주문에 같은 상품이 여러 줄</td><td class="n">24</td><td>수정</td></tr><tr><td>Y01</td><td>결제</td><td>pay_id 중복</td><td class="n">40</td><td>삭제</td></tr><tr><td>Y02</td><td>결제</td><td>테스트성 더미 결제(9,900원·2026-01-01 00:00·카드번호 없음)</td><td class="n">40</td><td>삭제</td></tr><tr><td>Y03</td><td>결제</td><td>존재하지 않는 주문의 결제</td><td class="n">122</td><td>보류</td></tr><tr><td>Y04</td><td>결제</td><td>주문 1건에 결제 여러 건</td><td class="n">265</td><td>수정</td></tr><tr><td>Y05</td><td>결제</td><td>결제 금액 0 이하</td><td class="n">325</td><td>보류</td></tr><tr><td>Y06</td><td>결제</td><td>결제수단 표기 혼재 + 허용되지 않은 수단(휴대폰)</td><td class="n">1,527</td><td>수정</td></tr><tr><td>Y07</td><td>결제</td><td>결제 상태값 혼재(완료/SUCCESS/Y)</td><td class="n">1,036</td><td>수정</td></tr><tr><td>Y08</td><td>결제</td><td>결제 시각이 주문 시각보다 이름</td><td class="n">222</td><td>보류</td></tr><tr><td>Y09</td><td>결제</td><td>결제 금액 ≠ 주문총액 − 할인액</td><td class="n">285</td><td>보류</td></tr><tr><td>Y10</td><td>결제</td><td>카드번호 전체 저장</td><td class="n">1,176</td><td>수정</td></tr><tr><td>Y11</td><td>결제</td><td>카드가 아닌 결제에 카드번호</td><td class="n">293</td><td>수정</td></tr><tr><td>L01</td><td>배송</td><td>존재하지 않는 주문의 배송</td><td class="n">83</td><td>삭제</td></tr><tr><td>L02</td><td>배송</td><td>결제가 없는(완료되지 않은) 주문의 배송</td><td class="n">1,399</td><td>삭제</td></tr><tr><td>L03</td><td>배송</td><td>주문 1건에 배송 여러 건</td><td class="n">121</td><td>삭제</td></tr><tr><td>L04</td><td>배송</td><td>택배사 표기 혼재(CJ / CJ대한통운)</td><td class="n">389</td><td>수정</td></tr><tr><td>L05</td><td>배송</td><td>같은 택배사 안에서 운송장 번호 중복</td><td class="n">27</td><td>수정</td></tr><tr><td>L06</td><td>배송</td><td>도착일 &lt; 출고일</td><td class="n">186</td><td>수정</td></tr><tr><td>L07</td><td>배송</td><td>출고일 &lt; 결제일</td><td class="n">266</td><td>보류</td></tr><tr><td>L08</td><td>배송</td><td>배송완료인데 도착일 없음</td><td class="n">200</td><td>수정</td></tr><tr><td>L09</td><td>배송</td><td>배송 상태값 혼재(완료/DELIVERED)</td><td class="n">883</td><td>수정</td></tr><tr><td>L10</td><td>배송</td><td>배송 주소가 주문 배송지와 다름(중복 저장)</td><td class="n">2,708</td><td>수정</td></tr><tr><td>R01</td><td>리뷰</td><td>review_id 중복</td><td class="n">17</td><td>수정</td></tr><tr><td>R02</td><td>리뷰</td><td>평점 범위 밖(-1, 0, 6~10)</td><td class="n">232</td><td>보류</td></tr><tr><td>R03</td><td>리뷰</td><td>존재하지 않는 회원/상품의 리뷰</td><td class="n">244</td><td>삭제</td></tr><tr><td>R04</td><td>리뷰</td><td>구매 이력 없는 리뷰</td><td class="n">374</td><td>보류</td></tr><tr><td>R05</td><td>리뷰</td><td>같은 회원이 같은 상품에 리뷰 여러 개</td><td class="n">82</td><td>보류</td></tr><tr><td>R06</td><td>리뷰</td><td>탈퇴 회원의 리뷰</td><td class="n">367</td><td>경고</td></tr><tr><td>B01</td><td>장바구니</td><td>같은 회원·상품이 여러 줄</td><td class="n">156</td><td>수정</td></tr><tr><td>B02</td><td>장바구니</td><td>수량 0 이하</td><td class="n">34</td><td>삭제</td></tr><tr><td>B03</td><td>장바구니</td><td>존재하지 않는 회원/상품</td><td class="n">67</td><td>삭제</td></tr></tbody></table></div>
+<h2 id="3-기존-erd">3. 기존 ERD</h2>
+<p>FK가 하나도 없어 관계는 <b>컬럼 이름으로만 추정</b>된다(점선). 상세: <code>erd_legacy.md</code>, <code>erd_compare.html</code></p>
+<pre class="mermaid">erDiagram
+  cart {
+    int member_id
+    int product_id
+    int qty
+    varchar add_date
+  }
+  category {
+    int cat_id
+    varchar cat_name
+    int parent_id
+    varchar use_yn
+  }
+  coupon {
+    int coupon_id
+    varchar coupon_name
+    varchar discount_type
+    int discount_rate
+    int min_order
+    varchar start_date
+    varchar end_date
+  }
+  delivery {
+    int delivery_id
+    int order_id
+    varchar courier
+    varchar tracking_no
+    varchar receiver
+    varchar address
+    varchar ship_date
+    varchar arrive_date
+    varchar status
+  }
+  member {
+    int member_id PK
+    varchar email
+    varchar password
+    varchar name
+    bigint phone
+    varchar birth
+    varchar address
+    varchar grade
+    varchar point
+    varchar coupon_list
+    varchar join_date
+    char is_deleted
+  }
+  order_detail {
+    int detail_id PK
+    int order_id
+    int product_id
+    varchar product_name
+    bigint price
+    int qty
+    bigint subtotal
+  }
+  orders {
+    int order_id
+    int member_id
+    varchar member_name
+    varchar member_phone
+    varchar order_date
+    bigint total_price
+    int coupon_id
+    bigint discount
+    varchar status
+    varchar ship_address
+  }
+  payment {
+    int pay_id
+    int order_id
+    varchar pay_method
+    bigint amount
+    varchar pay_date
+    varchar pay_status
+    varchar card_no
+  }
+  product {
+    int product_id PK
+    varchar product_name
+    varchar category
+    int cat_id
+    varchar price
+    int sale_price
+    int stock
+    varchar seller_name
+    varchar status
+    varchar reg_date
+  }
+  review {
+    int review_id
+    int product_id
+    int member_id
+    varchar writer_name
+    int rating
+    text content
+    varchar write_date
+  }
+  category |o..o{ category : &quot;parent_id (추정)&quot;
+  category |o..o{ product : &quot;cat_id (추정)&quot;
+  member |o..o{ orders : &quot;member_id (추정)&quot;
+  coupon |o..o{ orders : &quot;coupon_id (추정)&quot;
+  orders |o..o{ order_detail : &quot;order_id (추정)&quot;
+  product |o..o{ order_detail : &quot;product_id (추정)&quot;
+  orders |o..o{ payment : &quot;order_id (추정)&quot;
+  orders |o..o{ delivery : &quot;order_id (추정)&quot;
+  member |o..o{ review : &quot;member_id (추정)&quot;
+  product |o..o{ review : &quot;product_id (추정)&quot;
+  member |o..o{ cart : &quot;member_id (추정)&quot;
+  product |o..o{ cart : &quot;product_id (추정)&quot;</pre>
+<h2 id="4-항목별-상세-문제-근거-쿼리-건수-해결-방안">4. 항목별 상세 (문제 / 근거 쿼리 / 건수 / 해결 방안)</h2>
+<p class="meta">날짜 비교 쿼리는 형식이 섞인 문자열을 해석하는 보조 함수 <code>pg_temp.to_ts()</code> 를 쓴다(맨 아래 부록).</p>
+<h3 id="구조">구조</h3>
+<h4 id="s01-pk가-없는-테이블">S01. PK가 없는 테이블</h4>
+<ul><li>위반 규칙: 모든 엔터티는 식별자가 있어야 함</li><li>건수: <b>7</b></li><li>조치: <b>설계</b> — 모든 테이블에 PK 지정(장바구니는 (회원, 상품) 복합 PK)</li></ul>
+<pre><code>SELECT count(*) FROM information_schema.tables t
+        WHERE t.table_schema = &#x27;techmarket&#x27; AND t.table_type = &#x27;BASE TABLE&#x27;
+          AND NOT EXISTS (SELECT 1 FROM information_schema.table_constraints c
+                          WHERE c.table_schema = t.table_schema AND c.table_name = t.table_name
+                            AND c.constraint_type = &#x27;PRIMARY KEY&#x27;)</code></pre>
+<h4 id="s02-fk가-하나도-없음-고아-데이터-발생">S02. FK가 하나도 없음 → 고아 데이터 발생</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>10</b></li><li>조치: <b>설계</b> — 모든 관계에 FK 선언(건수 = FK가 있어야 할 관계 10개 − 실제 FK 수)</li></ul>
+<pre><code>SELECT 10 - count(*) FROM information_schema.table_constraints
+        WHERE table_schema = &#x27;techmarket&#x27; AND constraint_type = &#x27;FOREIGN KEY&#x27;</code></pre>
+<h4 id="s03-날짜-금액-포인트를-문자열-varchar-로-저장">S03. 날짜·금액·포인트를 문자열(VARCHAR)로 저장</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>13</b></li><li>조치: <b>설계</b> — DATE/TIMESTAMP/INT 타입으로 변경, 이관 시 형식 통일</li></ul>
+<pre><code>SELECT count(*) FROM information_schema.columns
+        WHERE table_schema = &#x27;techmarket&#x27; AND data_type = &#x27;character varying&#x27;
+          AND (column_name ~ &#x27;(date|birth)$&#x27; OR column_name IN (&#x27;price&#x27;,&#x27;point&#x27;))</code></pre>
+<h4 id="s04-중복-저장-반정규화-컬럼-주문자명-연락처-상품명-작성자명-카테고리명-배송-주소">S04. 중복 저장(반정규화) 컬럼: 주문자명·연락처, 상품명, 작성자명, 카테고리명, 배송 주소</h4>
+<ul><li>위반 규칙: 한 사실은 한 곳에</li><li>건수: <b>7</b></li><li>조치: <b>설계</b> — 참조로 대체. 주문 시점 값이 필요한 배송지/수령인만 주문에 &#x27;주문 시 입력값&#x27;으로 둔다</li></ul>
+<pre><code>SELECT count(*) FROM information_schema.columns
+        WHERE table_schema = &#x27;techmarket&#x27;
+          AND (table_name, column_name) IN ((&#x27;orders&#x27;,&#x27;member_name&#x27;),(&#x27;orders&#x27;,&#x27;member_phone&#x27;),
+               (&#x27;order_detail&#x27;,&#x27;product_name&#x27;),(&#x27;review&#x27;,&#x27;writer_name&#x27;),(&#x27;product&#x27;,&#x27;category&#x27;),
+               (&#x27;delivery&#x27;,&#x27;receiver&#x27;),(&#x27;delivery&#x27;,&#x27;address&#x27;))</code></pre>
+<h4 id="s05-member-coupon_list-에-쿠폰id를-콤마로-나열-제1정규형-위반">S05. member.coupon_list 에 쿠폰ID를 콤마로 나열(제1정규형 위반)</h4>
+<ul><li>위반 규칙: 회원별 쿠폰 발급</li><li>건수: <b>318</b></li><li>조치: <b>설계</b> — member_coupon(발급) 테이블로 분리</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE coupon_list LIKE &#x27;%,%&#x27;</code></pre>
+<h4 id="s06-포인트-적립-사용-내역-테이블-없음-주문-상태-이력-없음-판매자-택배사-마스터-없음">S06. 포인트 적립·사용 내역 테이블 없음 / 주문 상태 이력 없음 / 판매자·택배사 마스터 없음</h4>
+<ul><li>위반 규칙: 내역·이력 추적, 판매자 별도 관리, 택배사 목록</li><li>건수: <b>4</b></li><li>조치: <b>설계</b> — point_history, order_status_history, seller, courier 테이블 신설</li></ul>
+<pre><code>SELECT 4</code></pre>
+<h3 id="회원">회원</h3>
+<h4 id="m01-이메일-중복-다른-사람이-같은-이메일">M01. 이메일 중복(다른 사람이 같은 이메일)</h4>
+<ul><li>위반 규칙: 이메일은 회원마다 하나</li><li>건수: <b>37</b></li><li>조치: <b>보류</b> — 1명만 이메일 유지(탈퇴 안 한 회원 → 작은 ID 우선), 나머지는 &#x27;잠금(LOCKED)&#x27; + 본인확인 대상</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT lower(btrim(email))) FROM techmarket.member</code></pre>
+<h4 id="m02-이메일-형식-오류-누락">M02. 이메일 형식 오류(@ 누락)</h4>
+<ul><li>위반 규칙: 이메일 로그인</li><li>건수: <b>6</b></li><li>조치: <b>수정</b> — 도메인 앞에 @ 보정(user95kakao.com → user95@kakao.com)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE email !~ &#x27;^[^@\s]+@[^@\s]+\.[^@\s]+$&#x27;</code></pre>
+<h4 id="m03-비밀번호-원문-저장">M03. 비밀번호 원문 저장</h4>
+<ul><li>위반 규칙: 비밀번호는 원문 저장 금지</li><li>건수: <b>500</b></li><li>조치: <b>수정</b> — bcrypt 해시(pgcrypto crypt + gen_salt(&#x27;bf&#x27;))로 변환</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE password !~ &#x27;^\$2[aby]\$&#x27;</code></pre>
+<h4 id="m04-등급-값이-표준-bronze-silver-gold-vip-이-아님-한글-소문자-일반-null-빈값">M04. 등급 값이 표준(BRONZE/SILVER/GOLD/VIP)이 아님(한글·소문자·일반·NULL·빈값)</h4>
+<ul><li>위반 규칙: 등급 4종</li><li>건수: <b>318</b></li><li>조치: <b>수정</b> — 코드 매핑(실버→SILVER, 골드/Gold→GOLD, vip→VIP, 일반·NULL·빈값→BRONZE) 후 FK</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE grade IS NULL OR grade NOT IN (&#x27;BRONZE&#x27;,&#x27;SILVER&#x27;,&#x27;GOLD&#x27;,&#x27;VIP&#x27;)</code></pre>
+<h4 id="m05-포인트가-숫자-형식-아님-콤마-p-접미사">M05. 포인트가 숫자 형식 아님(콤마, &#x27;P&#x27; 접미사)</h4>
+<ul><li>위반 규칙: 포인트는 정수</li><li>건수: <b>184</b></li><li>조치: <b>수정</b> — 숫자만 추출해 INT로 변환</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE point !~ &#x27;^-?\d+$&#x27;</code></pre>
+<h4 id="m06-포인트-음수">M06. 포인트 음수</h4>
+<ul><li>위반 규칙: 포인트 0 이상</li><li>건수: <b>107</b></li><li>조치: <b>수정</b> — 0으로 보정하고 로그 기록(CS 확인 대상)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE point LIKE &#x27;-%&#x27;</code></pre>
+<h4 id="m07-탈퇴여부-표기-혼재-y-n-1-0-null">M07. 탈퇴여부 표기 혼재(Y/N/1/0/NULL)</h4>
+<ul><li>위반 규칙: 탈퇴 회원 구분</li><li>건수: <b>173</b></li><li>조치: <b>수정</b> — status(ACTIVE/LOCKED/WITHDRAWN)로 통일, NULL은 미탈퇴로 간주</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE is_deleted IS NULL OR is_deleted NOT IN (&#x27;Y&#x27;,&#x27;N&#x27;)</code></pre>
+<h4 id="m08-생년월일-가입일-형식-5종-혼재-미입력">M08. 생년월일·가입일 형식 5종 혼재 / &#x27;미입력&#x27;</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>420</b></li><li>조치: <b>수정</b> — DATE로 변환(YY.MM.DD 생일은 26 초과면 19YY), 해석 불가 생일은 NULL</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member
+         WHERE birth !~ &#x27;^\d{4}-\d{2}-\d{2}$&#x27; OR join_date !~ &#x27;^\d{4}-\d{2}-\d{2}$&#x27;</code></pre>
+<h4 id="m09-전화번호를-bigint로-저장해-앞자리-0-유실">M09. 전화번호를 BIGINT로 저장해 앞자리 0 유실</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>500</b></li><li>조치: <b>수정</b> — VARCHAR &#x27;010-XXXX-XXXX&#x27; 형식으로 변환</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.member WHERE length(phone::text) = 10</code></pre>
+<h3 id="카테고리">카테고리</h3>
+<h4 id="c01-cat_id-중복-id-3이-두-행">C01. cat_id 중복(ID 3이 두 행)</h4>
+<ul><li>위반 규칙: 식별자 유일</li><li>건수: <b>1</b></li><li>조치: <b>삭제</b> — &#x27;노트북(중복ID)&#x27; 행 삭제</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT cat_id) FROM techmarket.category</code></pre>
+<h4 id="c02-순환-참조-3-노트북-29-노트북">C02. 순환 참조(3 &#x27;노트북&#x27; ↔ 29 &#x27;노트북 &#x27;)</h4>
+<ul><li>위반 규칙: 자기 자신·하위를 부모로 둘 수 없음</li><li>건수: <b>2</b></li><li>조치: <b>수정</b> — 29를 3에 병합, 3의 부모는 &#x27;디지털&#x27;(2)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.category c JOIN techmarket.category p ON p.cat_id = c.parent_id
+        WHERE p.parent_id = c.cat_id</code></pre>
+<h4 id="c03-존재하지-않는-부모-참조-99">C03. 존재하지 않는 부모 참조(99)</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>1</b></li><li>조치: <b>수정</b> — &#x27;기타&#x27;를 대분류로 승격</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.category c WHERE parent_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM techmarket.category p WHERE p.cat_id = c.parent_id)</code></pre>
+<h4 id="c04-같은-의미-카테고리-중복-가전-1-27-디지털-2-디지털기기-28">C04. 같은 의미 카테고리 중복(가전 1/27, 디지털 2/디지털기기 28)</h4>
+<ul><li>위반 규칙: 중복 금지</li><li>건수: <b>2</b></li><li>조치: <b>수정</b> — 27→1, 28→2 병합(상품 cat_id 재매핑)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.category a JOIN techmarket.category b
+        ON a.cat_id &lt; b.cat_id AND a.parent_id IS NULL AND b.parent_id IS NULL
+       AND (btrim(a.cat_name) = btrim(b.cat_name) OR b.cat_name LIKE a.cat_name || &#x27;%&#x27;)</code></pre>
+<h4 id="c05-사용여부-표기-혼재-y-y-1-n">C05. 사용여부 표기 혼재(Y/y/1/N)</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>14</b></li><li>조치: <b>수정</b> — BOOLEAN으로 변환</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.category WHERE use_yn NOT IN (&#x27;Y&#x27;,&#x27;N&#x27;)</code></pre>
+<h3 id="상품">상품</h3>
+<h4 id="p01-존재하지-않는-카테고리-참조">P01. 존재하지 않는 카테고리 참조</h4>
+<ul><li>위반 규칙: 상품은 반드시 한 카테고리</li><li>건수: <b>4</b></li><li>조치: <b>수정</b> — category 텍스트로 복구, 불가하면 &#x27;미분류&#x27;</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product p
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.category c WHERE c.cat_id = p.cat_id)</code></pre>
+<h4 id="p02-category-텍스트와-cat_id가-가리키는-카테고리-불일치">P02. category 텍스트와 cat_id가 가리키는 카테고리 불일치</h4>
+<ul><li>위반 규칙: 한 사실은 한 곳에</li><li>건수: <b>64</b></li><li>조치: <b>수정</b> — 텍스트가 실제 카테고리명이면 텍스트 우선(‘기타’ 제외), 아니면 cat_id 유지</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product p
+        JOIN (SELECT DISTINCT ON (cat_id) * FROM techmarket.category ORDER BY cat_id) c USING (cat_id)
+        WHERE btrim(c.cat_name) &lt;&gt; p.category</code></pre>
+<h4 id="p03-정가가-문자열-콤마-원-포함">P03. 정가가 문자열(콤마·&#x27;원&#x27; 포함)</h4>
+<ul><li>위반 규칙: 가격은 숫자</li><li>건수: <b>160</b></li><li>조치: <b>수정</b> — 숫자만 추출해 INT로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product WHERE price !~ &#x27;^\d+$&#x27;</code></pre>
+<h4 id="p04-판매가-정가">P04. 판매가 &gt; 정가</h4>
+<ul><li>위반 규칙: 판매가는 정가를 넘을 수 없음</li><li>건수: <b>32</b></li><li>조치: <b>수정</b> — 판매가를 정가로 보정(가격 재확인 필요)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product
+         WHERE sale_price &gt; regexp_replace(price, &#x27;\D&#x27;, &#x27;&#x27;, &#x27;g&#x27;)::int</code></pre>
+<h4 id="p05-판매가-0-이하">P05. 판매가 0 이하</h4>
+<ul><li>위반 규칙: 가격 &gt; 0</li><li>건수: <b>5</b></li><li>조치: <b>수정</b> — 판매가를 정가로 보정</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product WHERE sale_price &lt;= 0</code></pre>
+<h4 id="p06-재고-음수">P06. 재고 음수</h4>
+<ul><li>위반 규칙: 재고는 음수 불가</li><li>건수: <b>40</b></li><li>조치: <b>수정</b> — 0으로 보정 → 자동 품절, 재고 실사 대상</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product WHERE stock &lt; 0</code></pre>
+<h4 id="p07-상태값-혼재-sale-soldout-1-중지">P07. 상태값 혼재(SALE/soldout/1/중지)</h4>
+<ul><li>위반 규칙: 판매중/품절/판매중지</li><li>건수: <b>155</b></li><li>조치: <b>수정</b> — 코드 매핑</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product WHERE status NOT IN (&#x27;판매중&#x27;,&#x27;품절&#x27;,&#x27;판매중지&#x27;)</code></pre>
+<h4 id="p08-재고가-있는데-품절">P08. 재고가 있는데 &#x27;품절&#x27;</h4>
+<ul><li>위반 규칙: 재고 0 ⇔ 품절</li><li>건수: <b>97</b></li><li>조치: <b>수정</b> — 트리거로 상태 자동 계산(재고&gt;0 → 판매중)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.product WHERE stock &gt; 0 AND status IN (&#x27;품절&#x27;,&#x27;soldout&#x27;)</code></pre>
+<h4 id="p09-같은-판매자가-여러-이름-공백-차이-디지털-몰-테크샵">P09. 같은 판매자가 여러 이름(공백 차이: &#x27;디지털 몰&#x27;, &#x27;테크샵 &#x27;)</h4>
+<ul><li>위반 규칙: 판매자 중복 등록 금지</li><li>건수: <b>2</b></li><li>조치: <b>수정</b> — seller 테이블 분리 + 공백 제거 이름 UNIQUE</li></ul>
+<pre><code>SELECT count(DISTINCT seller_name) - count(DISTINCT regexp_replace(seller_name, &#x27;\s&#x27;, &#x27;&#x27;, &#x27;g&#x27;))
+         FROM techmarket.product</code></pre>
+<h4 id="p10-주문상세에만-있고-상품-마스터에-없는-상품-id-301-400">P10. 주문상세에만 있고 상품 마스터에 없는 상품(ID 301~400)</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>100</b></li><li>조치: <b>수정</b> — 주문상세의 상품명·가격으로 마스터 복원(판매중지, 미분류, 미확인 판매자)</li></ul>
+<pre><code>SELECT count(DISTINCT product_id) FROM techmarket.order_detail d
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.product p WHERE p.product_id = d.product_id)</code></pre>
+<h3 id="쿠폰">쿠폰</h3>
+<h4 id="k01-coupon_id-중복-24-두-개-25-없음">K01. coupon_id 중복(24 두 개, 25 없음)</h4>
+<ul><li>위반 규칙: 식별자 유일</li><li>건수: <b>1</b></li><li>조치: <b>수정</b> — 쿠폰명 번호 기준으로 25로 정정</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT coupon_id) FROM techmarket.coupon</code></pre>
+<h4 id="k02-할인유형-표기-혼재-rate-rate-amt-원">K02. 할인유형 표기 혼재(%/rate/RATE/AMT/원)</h4>
+<ul><li>위반 규칙: 정률/정액</li><li>건수: <b>40</b></li><li>조치: <b>수정</b> — RATE/AMOUNT 로 통일</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.coupon WHERE discount_type NOT IN (&#x27;RATE&#x27;,&#x27;AMOUNT&#x27;)</code></pre>
+<h4 id="k03-정률-할인율-범위-밖-150-120-10">K03. 정률 할인율 범위 밖(150, 120, -10)</h4>
+<ul><li>위반 규칙: 정률 1~100%</li><li>건수: <b>4</b></li><li>조치: <b>보류</b> — 이관 보류(마케팅팀 확인), 이 쿠폰을 쓴 주문도 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.coupon WHERE lower(discount_type) IN (&#x27;%&#x27;,&#x27;rate&#x27;) AND discount_rate NOT BETWEEN 1 AND 100</code></pre>
+<h4 id="k04-시작일-종료일">K04. 시작일 &gt; 종료일</h4>
+<ul><li>위반 규칙: 시작일 ≤ 종료일</li><li>건수: <b>7</b></li><li>조치: <b>보류</b> — 이관 보류(기간 재확인), 사용 주문도 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.coupon WHERE pg_temp.to_ts(start_date) &gt; pg_temp.to_ts(end_date)</code></pre>
+<h4 id="k05-최소주문금액-null">K05. 최소주문금액 NULL</h4>
+<ul><li>위반 규칙: 조건 명확화</li><li>건수: <b>7</b></li><li>조치: <b>수정</b> — 0(조건 없음)으로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.coupon WHERE min_order IS NULL</code></pre>
+<h3 id="주문">주문</h3>
+<h4 id="o01-order_id-중복-서로-다른-주문이-같은-id">O01. order_id 중복(서로 다른 주문이 같은 ID)</h4>
+<ul><li>위반 규칙: 식별자 유일</li><li>건수: <b>3</b></li><li>조치: <b>보류</b> — 어느 주문의 상세·결제인지 판별 불가 → 해당 ID 전체 보류</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT order_id) FROM techmarket.orders</code></pre>
+<h4 id="o02-회원-없는-주문-member_id-null">O02. 회원 없는 주문(member_id NULL)</h4>
+<ul><li>위반 규칙: 주문은 회원만</li><li>건수: <b>36</b></li><li>조치: <b>보류</b> — 법정 보관 대상이므로 삭제하지 않고 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders WHERE member_id IS NULL</code></pre>
+<h4 id="o03-존재하지-않는-회원-참조-id-501-700">O03. 존재하지 않는 회원 참조(ID 501~700)</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>218</b></li><li>조치: <b>보류</b> — 보류(회원 원장 복구 후 재이관)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o WHERE member_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM techmarket.member m WHERE m.member_id = o.member_id)</code></pre>
+<h4 id="o04-주문-상태값-혼재-숫자-3-5-paid-shipping-done-주문완료">O04. 주문 상태값 혼재(숫자 3/5, PAID/SHIPPING/DONE, 주문완료)</h4>
+<ul><li>위반 규칙: 주문 상태 8종</li><li>건수: <b>1,502</b></li><li>조치: <b>수정</b> — 매핑: 주문완료→주문접수, PAID→결제완료, 3→배송준비, SHIPPING→배송중, 5→배송완료, DONE→구매확정</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders
+        WHERE status NOT IN (&#x27;주문접수&#x27;,&#x27;결제완료&#x27;,&#x27;배송준비&#x27;,&#x27;배송중&#x27;,&#x27;배송완료&#x27;,&#x27;구매확정&#x27;,&#x27;취소&#x27;,&#x27;반품&#x27;)</code></pre>
+<h4 id="o05-주문-총액-주문상품-금액-합계">O05. 주문 총액 ≠ 주문상품 금액 합계</h4>
+<ul><li>위반 규칙: 주문 총액 = 상품 금액 합계</li><li>건수: <b>453</b></li><li>조치: <b>수정</b> — 정제된 주문상품 합계로 재계산. 단, 실제 청구액이 원래 총액과 일치하면 상세 오류 가능성이 있어 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o
+        JOIN (SELECT order_id, sum(subtotal) s FROM techmarket.order_detail GROUP BY 1) d USING (order_id)
+        WHERE o.total_price &lt;&gt; d.s</code></pre>
+<h4 id="o06-주문-총액-0-이하">O06. 주문 총액 0 이하</h4>
+<ul><li>위반 규칙: 금액 &gt; 0</li><li>건수: <b>62</b></li><li>조치: <b>수정</b> — 재계산, 그래도 0이면 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders WHERE total_price &lt;= 0</code></pre>
+<h4 id="o07-할인액-주문금액">O07. 할인액 &gt; 주문금액</h4>
+<ul><li>위반 규칙: 할인액 ≤ 주문금액</li><li>건수: <b>206</b></li><li>조치: <b>보류</b> — 정산 확인 필요 → 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders WHERE discount &gt; total_price</code></pre>
+<h4 id="o08-할인액-음수">O08. 할인액 음수</h4>
+<ul><li>위반 규칙: 할인액 ≥ 0</li><li>건수: <b>5</b></li><li>조치: <b>보류</b> — 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders WHERE discount &lt; 0</code></pre>
+<h4 id="o09-존재하지-않는-쿠폰-참조">O09. 존재하지 않는 쿠폰 참조</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>163</b></li><li>조치: <b>보류</b> — 할인 근거 불명 → 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o WHERE coupon_id IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM techmarket.coupon c WHERE c.coupon_id = o.coupon_id)</code></pre>
+<h4 id="o10-쿠폰-없이-할인">O10. 쿠폰 없이 할인</h4>
+<ul><li>위반 규칙: 할인은 쿠폰으로만</li><li>건수: <b>83</b></li><li>조치: <b>보류</b> — 할인 근거 불명 → 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders WHERE coupon_id IS NULL AND discount &gt; 0</code></pre>
+<h4 id="o11-쿠폰-사용기간-밖에서-사용">O11. 쿠폰 사용기간 밖에서 사용</h4>
+<ul><li>위반 규칙: 쿠폰 사용 기간</li><li>건수: <b>621</b></li><li>조치: <b>경고</b> — 과거 거래라 되돌릴 수 없음 → 이관하고 경고 목록화, 신규 주문은 트리거로 차단</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o JOIN techmarket.coupon c USING (coupon_id)
+        WHERE pg_temp.to_ts(o.order_date)::date NOT BETWEEN pg_temp.to_ts(c.start_date) AND pg_temp.to_ts(c.end_date)</code></pre>
+<h4 id="o12-쿠폰-최소주문금액-미달">O12. 쿠폰 최소주문금액 미달</h4>
+<ul><li>위반 규칙: 최소 주문금액 조건</li><li>건수: <b>29</b></li><li>조치: <b>경고</b> — 이관하고 경고 목록화, 신규는 트리거 차단</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o JOIN techmarket.coupon c USING (coupon_id)
+        WHERE o.total_price &lt; coalesce(c.min_order, 0)</code></pre>
+<h4 id="o13-같은-회원이-같은-쿠폰을-여러-주문에-사용">O13. 같은 회원이 같은 쿠폰을 여러 주문에 사용</h4>
+<ul><li>위반 규칙: 발급 1장 = 주문 1건</li><li>건수: <b>10</b></li><li>조치: <b>경고</b> — 주문별로 발급 이력을 복원(1장=1주문 보장), 경고 목록화</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT member_id, coupon_id FROM techmarket.orders
+        WHERE coupon_id IS NOT NULL GROUP BY 1, 2 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="o14-주문자명이-회원-이름과-다름-반정규화-불일치">O14. 주문자명이 회원 이름과 다름(반정규화 불일치)</h4>
+<ul><li>위반 규칙: 한 사실은 한 곳에</li><li>건수: <b>219</b></li><li>조치: <b>수정</b> — 주문의 이름·연락처는 &#x27;수령인&#x27; 입력값으로 재정의</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o JOIN techmarket.member m USING (member_id) WHERE o.member_name &lt;&gt; m.name</code></pre>
+<h4 id="o15-주문일시-연락처-형식-혼재">O15. 주문일시·연락처 형식 혼재</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>2,752</b></li><li>조치: <b>수정</b> — TIMESTAMP / &#x27;010-XXXX-XXXX&#x27; 로 변환</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders
+         WHERE order_date !~ &#x27;^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$&#x27; OR member_phone !~ &#x27;^010-\d{4}-\d{4}$&#x27;</code></pre>
+<h4 id="o16-결제완료-이후-상태인데-완료된-결제가-없음-예-배송완료인데-결제-없음">O16. 결제완료 이후 상태인데 완료된 결제가 없음(예: 배송완료인데 결제 없음)</h4>
+<ul><li>위반 규칙: 결제가 끝난 주문만 배송</li><li>건수: <b>1,244</b></li><li>조치: <b>보류</b> — 보류(결제 원장 대조 필요)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o WHERE o.status IN (&#x27;결제완료&#x27;,&#x27;PAID&#x27;,&#x27;3&#x27;,&#x27;배송준비&#x27;,&#x27;SHIPPING&#x27;,&#x27;배송중&#x27;,&#x27;5&#x27;,&#x27;배송완료&#x27;,&#x27;DONE&#x27;,&#x27;반품&#x27;)
+         AND NOT EXISTS (SELECT 1 FROM techmarket.payment p WHERE p.order_id = o.order_id AND p.pay_status IN (&#x27;완료&#x27;,&#x27;SUCCESS&#x27;,&#x27;Y&#x27;))</code></pre>
+<h4 id="o17-취소-주문인데-결제가-완료-로-남아-있음">O17. 취소 주문인데 결제가 &#x27;완료&#x27;로 남아 있음</h4>
+<ul><li>위반 규칙: 취소 시 환불 기록</li><li>건수: <b>129</b></li><li>조치: <b>수정</b> — 환불(payment_refund) 기록 생성 → 매출에서 차감</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o JOIN techmarket.payment p USING (order_id)
+         WHERE o.status = &#x27;취소&#x27; AND p.pay_status IN (&#x27;완료&#x27;,&#x27;SUCCESS&#x27;,&#x27;Y&#x27;)</code></pre>
+<h4 id="o18-주문-상태와-배송-상태-불일치-예-배송준비-주문에-배송완료-배송">O18. 주문 상태와 배송 상태 불일치(예: 배송준비 주문에 배송완료 배송)</h4>
+<ul><li>위반 규칙: 상태 일관성</li><li>건수: <b>582</b></li><li>조치: <b>수정</b> — 배송 진행 단계 주문은 배송 상태 기준으로 맞춤, 결제 전·취소 주문의 배송은 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.orders o JOIN techmarket.delivery d USING (order_id)
+        WHERE (o.status IN (&#x27;주문완료&#x27;,&#x27;취소&#x27;) )
+           OR (o.status IN (&#x27;3&#x27;,&#x27;배송준비&#x27;,&#x27;PAID&#x27;,&#x27;결제완료&#x27;) AND d.status IN (&#x27;배송완료&#x27;,&#x27;완료&#x27;,&#x27;DELIVERED&#x27;))</code></pre>
+<h3 id="주문상세">주문상세</h3>
+<h4 id="d01-존재하지-않는-주문-참조">D01. 존재하지 않는 주문 참조</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>8</b></li><li>조치: <b>삭제</b> — 삭제(부모 없음)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail d
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.orders o WHERE o.order_id = d.order_id)</code></pre>
+<h4 id="d02-존재하지-않는-상품-참조">D02. 존재하지 않는 상품 참조</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>590</b></li><li>조치: <b>수정</b> — 상품 마스터 복원(P10)으로 해결</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail d
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.product p WHERE p.product_id = d.product_id)</code></pre>
+<h4 id="d03-수량-0">D03. 수량 0</h4>
+<ul><li>위반 규칙: 수량 1 이상</li><li>건수: <b>146</b></li><li>조치: <b>삭제</b> — 삭제(실주문 아님)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail WHERE qty = 0</code></pre>
+<h4 id="d04-수량-음수-반품-라인-추정">D04. 수량 음수(반품 라인 추정)</h4>
+<ul><li>위반 규칙: 수량 1 이상, 반품은 별도 기록</li><li>건수: <b>249</b></li><li>조치: <b>보류</b> — 보류(반품 처리 확인)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail WHERE qty &lt; 0</code></pre>
+<h4 id="d07-수량-이상치-999-입력-기본값-추정">D07. 수량 이상치(999: 입력 기본값 추정)</h4>
+<ul><li>위반 규칙: 정상 주문 수량(분포상 1~4)</li><li>건수: <b>149</b></li><li>조치: <b>보류</b> — 보류(실제 수량 확인). 매출 리포트 왜곡의 주원인</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail WHERE qty &gt;= 100</code></pre>
+<h4 id="d05-소계-단가-수량">D05. 소계 ≠ 단가 × 수량</h4>
+<ul><li>위반 규칙: 금액 계산 일관성</li><li>건수: <b>842</b></li><li>조치: <b>수정</b> — 소계를 계산 컬럼(단가×수량)으로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.order_detail WHERE subtotal &lt;&gt; price * qty AND qty &gt; 0</code></pre>
+<h4 id="d06-같은-주문에-같은-상품이-여러-줄">D06. 같은 주문에 같은 상품이 여러 줄</h4>
+<ul><li>위반 규칙: 주문 상품 1줄</li><li>건수: <b>24</b></li><li>조치: <b>수정</b> — 수량 합산해 한 줄로</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT order_id, product_id FROM techmarket.order_detail
+        WHERE qty &gt; 0 GROUP BY 1, 2 HAVING count(*) &gt; 1) x</code></pre>
+<h3 id="결제">결제</h3>
+<h4 id="y01-pay_id-중복">Y01. pay_id 중복</h4>
+<ul><li>위반 규칙: 식별자 유일</li><li>건수: <b>40</b></li><li>조치: <b>삭제</b> — 중복 원인인 테스트 결제(Y02) 삭제</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT pay_id) FROM techmarket.payment</code></pre>
+<h4 id="y02-테스트성-더미-결제-9-900원-2026-01-01-00-00-카드번호-없음">Y02. 테스트성 더미 결제(9,900원·2026-01-01 00:00·카드번호 없음)</h4>
+<ul><li>위반 규칙: 실거래만</li><li>건수: <b>40</b></li><li>조치: <b>삭제</b> — 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE amount = 9900 AND pay_date = &#x27;2026-01-01 00:00:00&#x27; AND card_no IS NULL</code></pre>
+<h4 id="y03-존재하지-않는-주문의-결제">Y03. 존재하지 않는 주문의 결제</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>122</b></li><li>조치: <b>보류</b> — 돈이 오간 기록이므로 보류(정산팀 확인)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment p
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.orders o WHERE o.order_id = p.order_id)</code></pre>
+<h4 id="y04-주문-1건에-결제-여러-건">Y04. 주문 1건에 결제 여러 건</h4>
+<ul><li>위반 규칙: 주문 1건 = 결제 1건</li><li>건수: <b>265</b></li><li>조치: <b>수정</b> — 대표 결제 1건 선택(완료&gt;금액 일치&gt;빠른 시각), 실패·대기·취소 시도는 삭제, 추가 &#x27;완료&#x27;는 이중결제로 보류</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT order_id FROM techmarket.payment GROUP BY 1 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="y05-결제-금액-0-이하">Y05. 결제 금액 0 이하</h4>
+<ul><li>위반 규칙: 결제 금액 &gt; 0</li><li>건수: <b>325</b></li><li>조치: <b>보류</b> — 대표 결제면 주문 보류, 아니면 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE amount &lt;= 0</code></pre>
+<h4 id="y06-결제수단-표기-혼재-허용되지-않은-수단-휴대폰">Y06. 결제수단 표기 혼재 + 허용되지 않은 수단(휴대폰)</h4>
+<ul><li>위반 규칙: 카드/계좌이체/간편결제</li><li>건수: <b>1,527</b></li><li>조치: <b>수정</b> — 매핑(card/CARD→카드, kakaopay→카카오페이, 무통장→계좌이체), 휴대폰은 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE pay_method NOT IN (&#x27;카드&#x27;,&#x27;계좌이체&#x27;,&#x27;카카오페이&#x27;,&#x27;네이버페이&#x27;,&#x27;토스&#x27;)</code></pre>
+<h4 id="y07-결제-상태값-혼재-완료-success-y">Y07. 결제 상태값 혼재(완료/SUCCESS/Y)</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>1,036</b></li><li>조치: <b>수정</b> — 완료/대기/실패/취소로 통일</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE pay_status NOT IN (&#x27;대기&#x27;,&#x27;완료&#x27;,&#x27;실패&#x27;,&#x27;취소&#x27;)</code></pre>
+<h4 id="y08-결제-시각이-주문-시각보다-이름">Y08. 결제 시각이 주문 시각보다 이름</h4>
+<ul><li>위반 규칙: 결제 시각 ≥ 주문 시각</li><li>건수: <b>222</b></li><li>조치: <b>보류</b> — 보류(시각 원장 대조)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment p JOIN techmarket.orders o USING (order_id)
+        WHERE pg_temp.to_ts(p.pay_date) &lt; pg_temp.to_ts(o.order_date)</code></pre>
+<h4 id="y09-결제-금액-주문총액-할인액">Y09. 결제 금액 ≠ 주문총액 − 할인액</h4>
+<ul><li>위반 규칙: 결제 금액 = 총액 − 할인</li><li>건수: <b>285</b></li><li>조치: <b>보류</b> — 정산 불일치 → 대표 결제가 불일치면 주문 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment p JOIN techmarket.orders o USING (order_id)
+        WHERE p.amount &lt;&gt; o.total_price - coalesce(o.discount, 0)</code></pre>
+<h4 id="y10-카드번호-전체-저장">Y10. 카드번호 전체 저장</h4>
+<ul><li>위반 규칙: 카드번호 전체 저장 금지</li><li>건수: <b>1,176</b></li><li>조치: <b>수정</b> — 끝 4자리만 남김(card_last4)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE card_no ~ &#x27;^\d{4}-\d{4}-\d{4}-\d{4}$&#x27;</code></pre>
+<h4 id="y11-카드가-아닌-결제에-카드번호">Y11. 카드가 아닌 결제에 카드번호</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>293</b></li><li>조치: <b>수정</b> — 카드번호 제거</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.payment WHERE card_no IS NOT NULL AND pay_method NOT IN (&#x27;카드&#x27;,&#x27;CARD&#x27;,&#x27;card&#x27;)</code></pre>
+<h3 id="배송">배송</h3>
+<h4 id="l01-존재하지-않는-주문의-배송">L01. 존재하지 않는 주문의 배송</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>83</b></li><li>조치: <b>삭제</b> — 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery d
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.orders o WHERE o.order_id = d.order_id)</code></pre>
+<h4 id="l02-결제가-없는-완료되지-않은-주문의-배송">L02. 결제가 없는(완료되지 않은) 주문의 배송</h4>
+<ul><li>위반 규칙: 결제가 끝난 주문만 배송</li><li>건수: <b>1,399</b></li><li>조치: <b>삭제</b> — 삭제(주문이 보류되면 함께 보류)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery d
+         WHERE NOT EXISTS (SELECT 1 FROM techmarket.payment p WHERE p.order_id = d.order_id AND p.pay_status IN (&#x27;완료&#x27;,&#x27;SUCCESS&#x27;,&#x27;Y&#x27;))</code></pre>
+<h4 id="l03-주문-1건에-배송-여러-건">L03. 주문 1건에 배송 여러 건</h4>
+<ul><li>위반 규칙: 주문 1건 = 배송 1건</li><li>건수: <b>121</b></li><li>조치: <b>삭제</b> — 가장 최근 배송 1건만 유지</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT order_id FROM techmarket.delivery GROUP BY 1 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="l04-택배사-표기-혼재-cj-cj대한통운">L04. 택배사 표기 혼재(CJ / CJ대한통운)</h4>
+<ul><li>위반 규칙: 택배사 목록</li><li>건수: <b>389</b></li><li>조치: <b>수정</b> — courier 마스터 FK로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery WHERE courier = &#x27;CJ&#x27;</code></pre>
+<h4 id="l05-같은-택배사-안에서-운송장-번호-중복">L05. 같은 택배사 안에서 운송장 번호 중복</h4>
+<ul><li>위반 규칙: 운송장 번호 택배사 내 유일</li><li>건수: <b>27</b></li><li>조치: <b>수정</b> — 첫 건만 유지, 나머지 운송장 번호 NULL + 확인 대상</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT courier, tracking_no FROM techmarket.delivery GROUP BY 1, 2 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="l06-도착일-출고일">L06. 도착일 &lt; 출고일</h4>
+<ul><li>위반 규칙: 도착일 ≥ 출고일</li><li>건수: <b>186</b></li><li>조치: <b>수정</b> — 도착일 NULL, 상태 &#x27;배송중&#x27;으로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery WHERE pg_temp.to_ts(arrive_date) &lt; pg_temp.to_ts(ship_date)</code></pre>
+<h4 id="l07-출고일-결제일">L07. 출고일 &lt; 결제일</h4>
+<ul><li>위반 규칙: 출고일 ≥ 결제일</li><li>건수: <b>266</b></li><li>조치: <b>보류</b> — 배송 보류(출고 기록 확인)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery d
+        WHERE EXISTS (SELECT 1 FROM techmarket.payment p WHERE p.order_id = d.order_id
+                      AND pg_temp.to_ts(d.ship_date)::date &lt; p.pay_date::timestamp::date)</code></pre>
+<h4 id="l08-배송완료인데-도착일-없음">L08. 배송완료인데 도착일 없음</h4>
+<ul><li>위반 규칙: 상태 일관성</li><li>건수: <b>200</b></li><li>조치: <b>수정</b> — 상태를 &#x27;배송중&#x27;으로</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery WHERE status IN (&#x27;배송완료&#x27;,&#x27;완료&#x27;,&#x27;DELIVERED&#x27;) AND arrive_date IS NULL</code></pre>
+<h4 id="l09-배송-상태값-혼재-완료-delivered">L09. 배송 상태값 혼재(완료/DELIVERED)</h4>
+<ul><li>위반 규칙: 형식 일관성</li><li>건수: <b>883</b></li><li>조치: <b>수정</b> — 배송완료로 통일</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery WHERE status NOT IN (&#x27;배송준비&#x27;,&#x27;배송중&#x27;,&#x27;배송완료&#x27;,&#x27;반송&#x27;)</code></pre>
+<h4 id="l10-배송-주소가-주문-배송지와-다름-중복-저장">L10. 배송 주소가 주문 배송지와 다름(중복 저장)</h4>
+<ul><li>위반 규칙: 배송지는 주문 시 입력</li><li>건수: <b>2,708</b></li><li>조치: <b>수정</b> — 배송 테이블에서 주소·수령인 제거, 주문 배송지 기준</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.delivery d JOIN techmarket.orders o USING (order_id) WHERE d.address &lt;&gt; o.ship_address</code></pre>
+<h3 id="리뷰">리뷰</h3>
+<h4 id="r01-review_id-중복">R01. review_id 중복</h4>
+<ul><li>위반 규칙: 식별자 유일</li><li>건수: <b>17</b></li><li>조치: <b>수정</b> — 새 ID 부여</li></ul>
+<pre><code>SELECT count(*) - count(DISTINCT review_id) FROM techmarket.review</code></pre>
+<h4 id="r02-평점-범위-밖-1-0-6-10">R02. 평점 범위 밖(-1, 0, 6~10)</h4>
+<ul><li>위반 규칙: 평점 1~5</li><li>건수: <b>232</b></li><li>조치: <b>보류</b> — 척도 판별 불가 → 보류</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.review WHERE rating NOT BETWEEN 1 AND 5</code></pre>
+<h4 id="r03-존재하지-않는-회원-상품의-리뷰">R03. 존재하지 않는 회원/상품의 리뷰</h4>
+<ul><li>위반 규칙: 참조 무결성</li><li>건수: <b>244</b></li><li>조치: <b>삭제</b> — 삭제(상품 복원 후에도 매칭 안 되면)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.review r
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.member m WHERE m.member_id = r.member_id)
+           OR NOT EXISTS (SELECT 1 FROM techmarket.product p WHERE p.product_id = r.product_id)</code></pre>
+<h4 id="r04-구매-이력-없는-리뷰">R04. 구매 이력 없는 리뷰</h4>
+<ul><li>위반 규칙: 실제 구매자만</li><li>건수: <b>374</b></li><li>조치: <b>보류</b> — 보류(노출 중지)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.review r WHERE NOT EXISTS (
+          SELECT 1 FROM techmarket.orders o JOIN techmarket.order_detail d USING (order_id)
+          WHERE o.member_id = r.member_id AND d.product_id = r.product_id)</code></pre>
+<h4 id="r05-같은-회원이-같은-상품에-리뷰-여러-개">R05. 같은 회원이 같은 상품에 리뷰 여러 개</h4>
+<ul><li>위반 규칙: 주문 상품 1개당 1번</li><li>건수: <b>82</b></li><li>조치: <b>보류</b> — 주문상세 1건에 1리뷰로 매칭, 남는 리뷰 보류</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT member_id, product_id FROM techmarket.review GROUP BY 1, 2 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="r06-탈퇴-회원의-리뷰">R06. 탈퇴 회원의 리뷰</h4>
+<ul><li>위반 규칙: 탈퇴 회원 처리(민원)</li><li>건수: <b>367</b></li><li>조치: <b>경고</b> — 리뷰는 보관하되 작성자 표시는 &#x27;탈퇴회원&#x27;(뷰에서 마스킹)</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.review r JOIN techmarket.member m USING (member_id) WHERE m.is_deleted IN (&#x27;Y&#x27;,&#x27;1&#x27;)</code></pre>
+<h3 id="장바구니">장바구니</h3>
+<h4 id="b01-같은-회원-상품이-여러-줄">B01. 같은 회원·상품이 여러 줄</h4>
+<ul><li>위반 규칙: 같은 상품은 한 줄</li><li>건수: <b>156</b></li><li>조치: <b>수정</b> — 수량 합산, 가장 이른 담은 날짜 유지</li></ul>
+<pre><code>SELECT count(*) FROM (SELECT member_id, product_id FROM techmarket.cart GROUP BY 1, 2 HAVING count(*) &gt; 1) x</code></pre>
+<h4 id="b02-수량-0-이하">B02. 수량 0 이하</h4>
+<ul><li>위반 규칙: 수량 1 이상</li><li>건수: <b>34</b></li><li>조치: <b>삭제</b> — 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.cart WHERE qty &lt;= 0</code></pre>
+<h4 id="b03-존재하지-않는-회원-상품">B03. 존재하지 않는 회원/상품</h4>
+<ul><li>위반 규칙: 회원만 사용, 참조 무결성</li><li>건수: <b>67</b></li><li>조치: <b>삭제</b> — 삭제</li></ul>
+<pre><code>SELECT count(*) FROM techmarket.cart c
+        WHERE NOT EXISTS (SELECT 1 FROM techmarket.member m WHERE m.member_id = c.member_id)
+           OR NOT EXISTS (SELECT 1 FROM techmarket.product p WHERE p.product_id = c.product_id)</code></pre>
+<h2 id="부록-날짜-해석-보조-함수">부록. 날짜 해석 보조 함수</h2>
+<pre><code>CREATE OR REPLACE FUNCTION pg_temp.to_ts(s text) RETURNS timestamp
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE t text := btrim(s);
+BEGIN
+  IF t IS NULL OR t = &#x27;&#x27; THEN RETURN NULL; END IF;
+  BEGIN
+    IF    t ~ &#x27;^\d{14}$&#x27; THEN RETURN to_timestamp(t, &#x27;YYYYMMDDHH24MISS&#x27;)::timestamp;
+    ELSIF t ~ &#x27;^\d{8}$&#x27;  THEN RETURN to_date(t, &#x27;YYYYMMDD&#x27;);
+    ELSIF t ~ &#x27;^\d{4}[-/]\d{2}[-/]\d{2}( \d{2}:\d{2}(:\d{2})?)?$&#x27; THEN RETURN replace(t, &#x27;/&#x27;, &#x27;-&#x27;)::timestamp;
+    ELSIF t ~ &#x27;^\d{2}-\d{2}-\d{4}$&#x27;   THEN RETURN to_date(t, &#x27;MM-DD-YYYY&#x27;);
+    ELSIF t ~ &#x27;^\d{2}\.\d{2}\.\d{2}$&#x27; THEN RETURN to_date(&#x27;20&#x27; || t, &#x27;YYYY.MM.DD&#x27;);
+    END IF;
+  EXCEPTION WHEN others THEN RETURN NULL;
+  END;
+  RETURN NULL;
+END $$;</code></pre></main></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'strict',er:{useMaxWidth:false}});</script></body></html>

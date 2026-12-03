@@ -1,0 +1,19 @@
+<section id="changes-1">
+<p class="eyebrow">ERD 수정 ③ 변경 내역 (1/2)</p>
+<h2 class="title">키·타입·회원·상품</h2>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:14%">대상</th><th style="width:36%">기존</th><th style="width:50%">신규</th></tr>
+<tr><td>키·관계</td><td>PK 3개 테이블, FK 0개</td><td>모든 테이블 PK, 관계마다 FK(복합 FK 포함)</td></tr>
+<tr><td>날짜·금액</td><td>VARCHAR, 날짜 형식 5종, '12,000원'</td><td>DATE·TIMESTAMP, INT·BIGINT</td></tr>
+<tr><td>이메일</td><td>중복·형식 오류 허용</td><td>lower(email) UNIQUE + 형식 CHECK</td></tr>
+<tr><td>비밀번호</td><td>원문 저장</td><td>bcrypt 해시만 허용(CHECK), fn_login</td></tr>
+<tr><td>등급</td><td>자유 입력(한글·소문자)</td><td>member_grade 기준표 FK + 기준 금액</td></tr>
+<tr><td>포인트</td><td>'3,978P' 문자열, 음수 잔액</td><td>잔액 ≥ 0 + point_history(트리거가 잔액 유지)</td></tr>
+<tr><td>탈퇴</td><td>is_deleted Y/N/1/0/NULL</td><td>status ACTIVE·LOCKED·WITHDRAWN</td></tr>
+<tr><td>카테고리</td><td>중복 ID, 순환, 없는 부모</td><td>(parent_id, parent_depth) 복합 FK + 깊이 1~3</td></tr>
+<tr><td>판매자</td><td>상품 안의 문자열(공백 변형)</td><td>seller 테이블 + 공백 제거 이름 UNIQUE</td></tr>
+<tr><td>상품</td><td>판매가 > 정가, 재고 음수</td><td>0 &lt; 판매가 ≤ 정가, 재고 ≥ 0, 재고 0 ⇔ 품절</td></tr>
+<tr><td>쿠폰</td><td>할인유형 5종 표기, 150%, 시작 > 종료</td><td>RATE·AMOUNT, 정률 1~100%, 기간 CHECK</td></tr>
+</table>
+<aside>변경 22건 중 앞의 11건입니다. 원칙은 두 가지입니다. 값의 종류는 타입과 CHECK로 묶고, 자유 입력 값은 기준 테이블과 FK로 바꿨습니다.</aside>
+</section>

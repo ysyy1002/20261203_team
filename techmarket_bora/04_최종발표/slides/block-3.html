@@ -1,0 +1,18 @@
+<section id="block-3">
+<p class="eyebrow">차단 테스트 (3/3) · 9 / 9 차단</p>
+<h2 class="title">환불·배송·리뷰·장바구니</h2>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:8%">ID</th><th style="width:44%">시도한 잘못된 입력</th><th style="width:38%">막은 장치</th><th style="width:10%">결과</th></tr>
+<tr><td>B22</td><td>결제 금액보다 많이 환불</td><td>트리거 trg_refund_check</td><td>차단</td></tr>
+<tr class="tbl-hot"><td>B23</td><td>결제 없는 주문에 배송 생성</td><td>트리거 trg_delivery_check</td><td>차단</td></tr>
+<tr><td>B24</td><td>도착일이 출고일보다 이름</td><td>CHECK ck_delivery_dates</td><td>차단</td></tr>
+<tr><td>B25</td><td>같은 택배사에 같은 운송장 번호</td><td>UNIQUE (courier_id, tracking_no)</td><td>차단</td></tr>
+<tr><td>B26</td><td>배송완료 전 주문상품에 리뷰</td><td>트리거 trg_review_check</td><td>차단</td></tr>
+<tr><td>B27</td><td>평점 6점</td><td>CHECK rating 1~5</td><td>차단</td></tr>
+<tr><td>B28</td><td>같은 주문상품에 리뷰 두 번</td><td>UNIQUE order_detail_id</td><td>차단</td></tr>
+<tr><td>B29</td><td>장바구니에 수량 0으로 담기</td><td>CHECK qty ≥ 1</td><td>차단</td></tr>
+<tr><td>B30</td><td>같은 상품을 직접 한 줄 더 INSERT</td><td>PRIMARY KEY (회원, 상품)</td><td>차단</td></tr>
+</table>
+<p class="note" style="margin-top:24px">B23(강조 행)은 고객 불만 ‘결제 없이 배송완료’의 원인. 원본에는 결제가 완료되지 않은 주문의 배송이 1,399건 있었다.</p>
+<aside>B23이 가장 중요한 테스트입니다. 원본에는 결제가 끝나지 않은 주문의 배송이 1,399건 있었는데, 신규에서는 배송을 만들 때 트리거가 완료된 결제를 확인합니다. 장바구니에 같은 상품을 다시 담는 정상 경로는 fn_cart_add로 수량만 늘어나는 것을 자동 처리 테스트 A04에서 확인했습니다.</aside>
+</section>

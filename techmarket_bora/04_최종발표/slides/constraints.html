@@ -1,0 +1,15 @@
+<section id="constraints">
+<p class="eyebrow">ERD 수정 ① 규칙을 DB에 넣었다</p>
+<h2 class="title">제약 조건 수: 기존 → 신규</h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;flex:1">
+<div class="card rise" style="--i:0"><p class="card-text">테이블</p><p class="big" style="font-size:72px">10 → 17</p><p class="card-text">기준표·이력·환불 등 7개 추가</p></div>
+<div class="card rise" style="--i:1"><p class="card-text">PRIMARY KEY</p><p class="big" style="font-size:72px">3 → 17</p><p class="card-text">모든 테이블</p></div>
+<div class="card rise" style="--i:2"><p class="card-text">FOREIGN KEY</p><p class="big-accent" style="font-size:72px">0 → 20</p><p class="card-text">고아 데이터 차단</p></div>
+<div class="card rise" style="--i:3"><p class="card-text">UNIQUE</p><p class="big" style="font-size:72px">0 → 14</p><p class="card-text">중복 결제·중복 리뷰 차단</p></div>
+<div class="card rise" style="--i:4"><p class="card-text">CHECK</p><p class="big-accent" style="font-size:72px">0 → 47</p><p class="card-text">범위·형식·상태값</p></div>
+<div class="card rise" style="--i:5"><p class="card-text">NOT NULL 컬럼</p><p class="big" style="font-size:72px">3 → 86</p><p class="card-text">필수값 강제</p></div>
+<div class="card rise" style="--i:6"><p class="card-text">트리거</p><p class="big" style="font-size:72px">0 → 11</p><p class="card-text">테이블을 넘는 규칙</p></div>
+<div class="card rise" style="--i:7;background:#0B1F4B;border-color:#0B1F4B"><p class="card-text" style="color:#BFC9DD">계산 컬럼</p><p class="big" style="font-size:72px;color:#F7F6F2">2</p><p class="card-text" style="color:#BFC9DD">pay_amount, subtotal: 계산이 틀릴 수 없다</p></div>
+</div>
+<aside>숫자는 PostgreSQL 카탈로그에서 직접 센 값입니다(erd_tools.schema_summary). 기존 DB는 PK 3개, NOT NULL 3개가 전부였고 FK·CHECK는 하나도 없었습니다. 신규는 규칙을 애플리케이션이 아니라 DB에 두었습니다.</aside>
+</section>

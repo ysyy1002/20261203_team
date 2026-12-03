@@ -1,0 +1,19 @@
+<section id="legacy-problems" class="alt">
+<p class="eyebrow">기존 DB 문제점</p>
+<h2 class="title" style="margin-bottom:24px">위반은 주문·배송·결제에 몰려 있었다</h2>
+<p class="note" style="margin-bottom:28px">영역별 위반 행 수(점검 항목 90개, 한 행이 여러 항목에 걸릴 수 있음)</p>
+<div class="bars">
+<div class="bar-row fade" style="--i:0"><p class="bar-label">주문</p><div class="bar-track"><div class="bar-fill hot" style="width:100%"></div></div><p class="bar-val">8,317</p></div>
+<div class="bar-row fade" style="--i:1"><p class="bar-label">배송</p><div class="bar-track"><div class="bar-fill hot" style="width:75.3%"></div></div><p class="bar-val">6,262</p></div>
+<div class="bar-row fade" style="--i:2"><p class="bar-label">결제</p><div class="bar-track"><div class="bar-fill hot" style="width:64.1%"></div></div><p class="bar-val">5,331</p></div>
+<div class="bar-row fade" style="--i:3"><p class="bar-label">회원</p><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><p class="bar-val">2,245</p></div>
+<div class="bar-row fade" style="--i:4"><p class="bar-label">주문상세</p><div class="bar-track"><div class="bar-fill" style="width:24.1%"></div></div><p class="bar-val">2,008</p></div>
+<div class="bar-row fade" style="--i:5"><p class="bar-label">리뷰</p><div class="bar-track"><div class="bar-fill" style="width:15.8%"></div></div><p class="bar-val">1,316</p></div>
+<div class="bar-row fade" style="--i:6"><p class="bar-label">상품</p><div class="bar-track"><div class="bar-fill" style="width:7.9%"></div></div><p class="bar-val">659</p></div>
+<div class="bar-row fade" style="--i:7"><p class="bar-label">구조</p><div class="bar-track"><div class="bar-fill" style="width:4.3%"></div></div><p class="bar-val">359</p></div>
+<div class="bar-row fade" style="--i:8"><p class="bar-label">장바구니</p><div class="bar-track"><div class="bar-fill" style="width:3.1%"></div></div><p class="bar-val">257</p></div>
+<div class="bar-row fade" style="--i:9"><p class="bar-label">쿠폰</p><div class="bar-track"><div class="bar-fill" style="width:0.7%"></div></div><p class="bar-val">59</p></div>
+<div class="bar-row fade" style="--i:10"><p class="bar-label">카테고리</p><div class="bar-track"><div class="bar-fill" style="width:0.3%"></div></div><p class="bar-val">20</p></div>
+</div>
+<aside>01_audit_legacy.py로 90개 항목을 점검했습니다. 상위 3개 영역(강조색)이 전체의 74%입니다. 대표 사례: 결제가 끝나지 않았는데 배송된 주문 1,399건, 결제 없이 결제완료 이후 상태인 주문 1,244건, 카드번호 전체 저장 1,176건, 비밀번호 원문 저장 500건. 근거 쿼리는 output/01_기존DB_문제점보고서.md에 항목별로 있습니다.</aside>
+</section>

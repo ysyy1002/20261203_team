@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R1~R7 리포트 SQL</title><style>
+:root{--bg:#f7f6f2;--panel:#fdfdfb;--ink:#16213a;--muted:#4a5568;--line:#d5d9e2;--navy:#0b1f4b;--accent:#c80f55;--code:#eef0f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1729;--panel:#16213a;--ink:#e8ebf2;--muted:#a9b4c8;--line:#2a3a5c;--navy:#9fb7ff;--accent:#ff7aa8;--code:#1c2a48}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--line);font-size:13px}
+nav b{display:block;margin-bottom:8px;color:var(--muted);font-weight:600}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:3px 6px;border-radius:6px}
+nav a:hover{background:var(--code)}
+nav a.l3{padding-left:16px;color:var(--muted)}
+main{padding:40px 48px 80px;min-width:0}
+h1{font-size:32px;line-height:1.25;color:var(--navy);margin:0 0 8px}
+h2{font-size:24px;color:var(--navy);margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}
+h4{font-size:16px;margin:28px 0 6px;color:var(--accent)}
+h2,h3,h4{scroll-margin-top:16px}
+p,li{max-width:80ch}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+pre code{background:none;padding:0;font-size:inherit}
+.c{color:#6b7a99;font-style:italic}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel);position:sticky;top:0;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto;margin:12px 0}
+.meta{color:var(--muted);font-size:14px;margin:0 0 24px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
+</style></head>
+<body><div class="wrap"><nav aria-label="목차"><b>목차</b><a class="l2" href="#r1">R1. 월별 매출(결제완료 기준, 취소·환불 차감)과 전월 대비 증감률</a><a class="l2" href="#r2">R2. 카테고리(대분류)별 매출 TOP 5 상품</a><a class="l2" href="#r3">R3. 회원 등급 재산정 결과 — 현재 등급과 규칙상 등급이 다른 회원 목록</a><a class="l2" href="#r3-요약">R3-요약. 등급 재산정 요약 (현재 등급 × 규칙상 등급)</a><a class="l2" href="#r4">R4. 쿠폰별 사용 건수, 총 할인액, 쿠폰 사용 주문의 평균 객단가</a><a class="l2" href="#r4-비교">R4-비교. 쿠폰 사용 주문 vs 미사용 주문 객단가 비교</a><a class="l2" href="#r5">R5. 평균 배송 소요일(결제→도착) 택배사별 비교</a><a class="l2" href="#r6">R6. 평점 4.5 이상 + 리뷰 10개 이상 상품</a><a class="l2" href="#r6-참고">R6-참고. 리뷰가 많은 상품 TOP 10 (R6 조건 충족 여부 확인용)</a><a class="l2" href="#r6-원본비교">R6-원본비교. (참고) 정제 없이 원본 review 로 같은 조건을 뽑으면?</a><a class="l2" href="#r7">R7. 장바구니에 7일 이상 담겨 있지만 구매하지 않은 상품 TOP 10</a></nav>
+<main><h1>R1~R7 리포트 SQL</h1><p class="meta">원본 파일: techmarket/sql/04_reports.sql · PostgreSQL techmarket DB의 techmarket_v2 스키마에서 실행</p>
+<pre><code><span class="c">-- ============================================================</span>
+<span class="c">-- [제출물 4] 필수 조회 리포트 R1~R7  (신규 스키마 techmarket_v2 기준)</span>
+<span class="c">-- 실행: psql -d techmarket -f 04_reports.sql   또는  python 05_build_v2.py (결과 파일까지 생성)</span>
+<span class="c">-- 기준일: current_date</span>
+<span class="c">-- 각 리포트는 &#x27;-- @ID 제목&#x27; 줄로 시작한다(05_build_v2.py 가 이 표시로 나눠 실행)</span>
+<span class="c">-- ============================================================</span>
+SET search_path TO techmarket_v2, public;</code></pre>
+<h2 id="r1">R1. 월별 매출(결제완료 기준, 취소·환불 차감)과 전월 대비 증감률</h2>
+<pre><code><span class="c">-- 매출 = 그 달에 &#x27;완료&#x27;된 결제 금액 − 그 달에 발생한 환불 금액(취소·반품 포함)</span>
+<span class="c">-- 결제가 없는 달도 0으로 표시해야 증감률이 끊기지 않으므로 월 달력을 먼저 만든다</span>
+WITH months AS (
+  SELECT generate_series(date_trunc(&#x27;month&#x27;, (SELECT min(paid_at) FROM payment WHERE pay_status = &#x27;완료&#x27;)),
+                         date_trunc(&#x27;month&#x27;, greatest((SELECT max(paid_at) FROM payment WHERE pay_status = &#x27;완료&#x27;),
+                                                      (SELECT max(refunded_at) FROM payment_refund))),
+                         interval &#x27;1 month&#x27;)::date AS m
+),
+paid AS (
+  SELECT date_trunc(&#x27;month&#x27;, paid_at)::date AS m, count(*) AS cnt, sum(amount) AS amt
+  FROM payment WHERE pay_status = &#x27;완료&#x27; GROUP BY 1
+),
+refund AS (
+  SELECT date_trunc(&#x27;month&#x27;, refunded_at)::date AS m, count(*) AS cnt, sum(amount) AS amt
+  FROM payment_refund GROUP BY 1
+),
+t AS (
+  SELECT m.m,
+         coalesce(p.cnt, 0) AS pay_cnt, coalesce(p.amt, 0) AS pay_amt,
+         coalesce(r.cnt, 0) AS ref_cnt, coalesce(r.amt, 0) AS ref_amt,
+         coalesce(p.amt, 0) - coalesce(r.amt, 0) AS net
+  FROM months m LEFT JOIN paid p USING (m) LEFT JOIN refund r USING (m)
+)
+SELECT to_char(m, &#x27;YYYY-MM&#x27;)                     AS &quot;월&quot;,
+       pay_cnt                                   AS &quot;결제건수&quot;,
+       pay_amt                                   AS &quot;결제금액&quot;,
+       ref_cnt                                   AS &quot;취소·환불건수&quot;,
+       ref_amt                                   AS &quot;취소·환불금액&quot;,
+       net                                       AS &quot;순매출&quot;,
+       lag(net) OVER (ORDER BY m)                AS &quot;전월 순매출&quot;,
+       round((net - lag(net) OVER (ORDER BY m)) * 100.0
+             / nullif(lag(net) OVER (ORDER BY m), 0), 1) AS &quot;전월대비 증감률(%)&quot;
+FROM t
+ORDER BY m;</code></pre>
+<h2 id="r2">R2. 카테고리(대분류)별 매출 TOP 5 상품</h2>
+<pre><code><span class="c">-- 매출 = 결제 완료된 주문 중 취소·반품을 뺀 주문상품 금액(주문 시점 단가 × 수량)</span>
+<span class="c">-- 대분류는 카테고리 경로 뷰(v_category_path)로 찾는다. 동점은 같은 순위(RANK)</span>
+WITH sales AS (
+  SELECT cp.root_name, p.product_id, p.product_name,
+         sum(d.qty) AS qty, sum(d.subtotal) AS amt, count(DISTINCT d.order_id) AS orders
+  FROM order_detail d
+  JOIN orders o        USING (order_id)
+  JOIN payment pay     USING (order_id)
+  JOIN product p       USING (product_id)
+  JOIN v_category_path cp ON cp.cat_id = p.cat_id
+  WHERE pay.pay_status = &#x27;완료&#x27; AND o.status NOT IN (&#x27;취소&#x27;,&#x27;반품&#x27;)
+  GROUP BY cp.root_name, p.product_id, p.product_name
+),
+ranked AS (
+  SELECT *, rank() OVER (PARTITION BY root_name ORDER BY amt DESC) AS rk FROM sales
+)
+SELECT root_name AS &quot;대분류&quot;, rk AS &quot;순위&quot;, product_id AS &quot;상품ID&quot;, product_name AS &quot;상품명&quot;,
+       orders AS &quot;주문수&quot;, qty AS &quot;판매수량&quot;, amt AS &quot;매출액&quot;
+FROM ranked
+WHERE rk &lt;= 5
+ORDER BY &quot;대분류&quot;, &quot;순위&quot;, &quot;상품ID&quot;;</code></pre>
+<h2 id="r3">R3. 회원 등급 재산정 결과 — 현재 등급과 규칙상 등급이 다른 회원 목록</h2>
+<pre><code><span class="c">-- 규칙: 최근 1년간(기준일 − 1년 ~ 기준일) &#x27;구매확정&#x27;된 주문의 결제 금액 합계 → member_grade 기준표</span>
+<span class="c">-- 구매확정 시점은 주문 상태 이력(order_status_history)에서 찾는다. 탈퇴 회원 제외</span>
+WITH confirmed AS (
+  SELECT o.member_id, sum(o.pay_amount) AS amt, count(*) AS cnt
+  FROM orders o
+  JOIN LATERAL (SELECT max(h.changed_at) AS confirmed_at FROM order_status_history h
+                WHERE h.order_id = o.order_id AND h.to_status = &#x27;구매확정&#x27;) h ON TRUE
+  WHERE o.status = &#x27;구매확정&#x27; AND h.confirmed_at &gt;= current_date - interval &#x27;1 year&#x27;
+  GROUP BY o.member_id
+),
+calc AS (
+  SELECT m.member_id, m.name, m.status, m.grade_code AS cur_grade,
+         coalesce(c.amt, 0) AS amt, coalesce(c.cnt, 0) AS cnt,
+         (SELECT g.grade_code FROM member_grade g WHERE g.min_amount &lt;= coalesce(c.amt, 0)
+          ORDER BY g.min_amount DESC LIMIT 1) AS rule_grade
+  FROM member m LEFT JOIN confirmed c USING (member_id)
+  WHERE m.status &lt;&gt; &#x27;WITHDRAWN&#x27;
+)
+SELECT c.member_id AS &quot;회원ID&quot;,
+       left(c.name, 1) || repeat(&#x27;*&#x27;, greatest(char_length(c.name) - 1, 1)) AS &quot;이름&quot;,
+       c.status AS &quot;상태&quot;,
+       c.cur_grade AS &quot;현재 등급&quot;,
+       c.rule_grade AS &quot;규칙상 등급&quot;,
+       CASE WHEN gr.grade_order &gt; gc.grade_order THEN &#x27;상향&#x27; ELSE &#x27;하향&#x27; END AS &quot;변경&quot;,
+       c.cnt AS &quot;최근1년 구매확정 건수&quot;,
+       c.amt AS &quot;최근1년 구매확정 금액&quot;
+FROM calc c
+JOIN member_grade gc ON gc.grade_code = c.cur_grade
+JOIN member_grade gr ON gr.grade_code = c.rule_grade
+WHERE c.cur_grade &lt;&gt; c.rule_grade
+ORDER BY &quot;변경&quot;, c.amt DESC, c.member_id;   <span class="c">-- 상향 대상 먼저</span></code></pre>
+<h2 id="r3-요약">R3-요약. 등급 재산정 요약 (현재 등급 × 규칙상 등급)</h2>
+<pre><code>WITH confirmed AS (
+  SELECT o.member_id, sum(o.pay_amount) AS amt
+  FROM orders o
+  JOIN LATERAL (SELECT max(h.changed_at) AS confirmed_at FROM order_status_history h
+                WHERE h.order_id = o.order_id AND h.to_status = &#x27;구매확정&#x27;) h ON TRUE
+  WHERE o.status = &#x27;구매확정&#x27; AND h.confirmed_at &gt;= current_date - interval &#x27;1 year&#x27;
+  GROUP BY o.member_id
+),
+calc AS (
+  SELECT m.grade_code AS cur_grade,
+         (SELECT g.grade_code FROM member_grade g WHERE g.min_amount &lt;= coalesce(c.amt, 0)
+          ORDER BY g.min_amount DESC LIMIT 1) AS rule_grade
+  FROM member m LEFT JOIN confirmed c USING (member_id)
+  WHERE m.status &lt;&gt; &#x27;WITHDRAWN&#x27;
+)
+SELECT g.grade_code AS &quot;현재 등급&quot;,
+       count(*) FILTER (WHERE c.rule_grade = &#x27;BRONZE&#x27;) AS &quot;→ BRONZE&quot;,
+       count(*) FILTER (WHERE c.rule_grade = &#x27;SILVER&#x27;) AS &quot;→ SILVER&quot;,
+       count(*) FILTER (WHERE c.rule_grade = &#x27;GOLD&#x27;)   AS &quot;→ GOLD&quot;,
+       count(*) FILTER (WHERE c.rule_grade = &#x27;VIP&#x27;)    AS &quot;→ VIP&quot;,
+       count(*) FILTER (WHERE c.rule_grade &lt;&gt; c.cur_grade) AS &quot;변경 대상&quot;,
+       count(c.cur_grade) AS &quot;회원수&quot;
+FROM member_grade g LEFT JOIN calc c ON c.cur_grade = g.grade_code
+GROUP BY g.grade_code, g.grade_order
+ORDER BY g.grade_order;</code></pre>
+<h2 id="r4">R4. 쿠폰별 사용 건수, 총 할인액, 쿠폰 사용 주문의 평균 객단가</h2>
+<pre><code><span class="c">-- 사용 = 결제 완료되고 취소되지 않은 주문에 쓰인 쿠폰(취소 시 쿠폰은 복원된다고 봄)</span>
+<span class="c">-- 객단가 = 주문 1건당 실제 결제 금액(총액 − 할인)</span>
+SELECT c.coupon_id AS &quot;쿠폰ID&quot;, c.coupon_name AS &quot;쿠폰명&quot;,
+       CASE c.discount_type WHEN &#x27;RATE&#x27; THEN c.discount_value || &#x27;%&#x27; ELSE to_char(c.discount_value, &#x27;FM999,999&#x27;) || &#x27;원&#x27; END AS &quot;할인&quot;,
+       count(DISTINCT mc.member_coupon_id) AS &quot;발급수&quot;,
+       count(o.order_id) AS &quot;사용건수&quot;,
+       coalesce(sum(o.discount_amount), 0) AS &quot;총할인액&quot;,
+       round(avg(o.total_amount)) AS &quot;평균 주문금액&quot;,
+       round(avg(o.pay_amount)) AS &quot;평균 객단가(결제금액)&quot;
+FROM coupon c
+LEFT JOIN member_coupon mc USING (coupon_id)
+LEFT JOIN (orders o JOIN payment p ON p.order_id = o.order_id AND p.pay_status = &#x27;완료&#x27; AND o.status &lt;&gt; &#x27;취소&#x27;)
+       ON o.member_coupon_id = mc.member_coupon_id
+GROUP BY c.coupon_id, c.coupon_name, c.discount_type, c.discount_value
+ORDER BY &quot;사용건수&quot; DESC, &quot;총할인액&quot; DESC, c.coupon_id;</code></pre>
+<h2 id="r4-비교">R4-비교. 쿠폰 사용 주문 vs 미사용 주문 객단가 비교</h2>
+<pre><code>SELECT CASE WHEN o.member_coupon_id IS NULL THEN &#x27;쿠폰 미사용&#x27; ELSE &#x27;쿠폰 사용&#x27; END AS &quot;구분&quot;,
+       count(*) AS &quot;주문수&quot;,
+       sum(o.discount_amount) AS &quot;총할인액&quot;,
+       round(avg(o.total_amount)) AS &quot;평균 주문금액&quot;,
+       round(avg(o.pay_amount)) AS &quot;평균 객단가(결제금액)&quot;
+FROM orders o JOIN payment p ON p.order_id = o.order_id AND p.pay_status = &#x27;완료&#x27;
+WHERE o.status &lt;&gt; &#x27;취소&#x27;
+GROUP BY 1 ORDER BY 1;</code></pre>
+<h2 id="r5">R5. 평균 배송 소요일(결제→도착) 택배사별 비교</h2>
+<pre><code><span class="c">-- 소요일 = 도착일 − 결제일(일 단위). 도착일이 있는 배송만</span>
+SELECT c.courier_name AS &quot;택배사&quot;,
+       count(d.delivery_id) AS &quot;도착 건수&quot;,
+       round(avg(d.arrive_date - p.paid_at::date), 2) AS &quot;평균 소요일&quot;,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY d.arrive_date - p.paid_at::date) AS &quot;중앙값&quot;,
+       min(d.arrive_date - p.paid_at::date) AS &quot;최소&quot;,
+       max(d.arrive_date - p.paid_at::date) AS &quot;최대&quot;,
+       round(avg(d.arrive_date - p.paid_at::date)
+             - (SELECT avg(d2.arrive_date - p2.paid_at::date) FROM delivery d2
+                JOIN payment p2 USING (order_id) WHERE d2.arrive_date IS NOT NULL AND p2.pay_status = &#x27;완료&#x27;), 2)
+         AS &quot;전체 평균 대비&quot;
+FROM courier c
+LEFT JOIN delivery d ON d.courier_id = c.courier_id AND d.arrive_date IS NOT NULL
+LEFT JOIN payment p ON p.order_id = d.order_id AND p.pay_status = &#x27;완료&#x27;
+GROUP BY c.courier_name
+ORDER BY &quot;평균 소요일&quot; NULLS LAST;</code></pre>
+<h2 id="r6">R6. 평점 4.5 이상 + 리뷰 10개 이상 상품</h2>
+<pre><code><span class="c">-- 리뷰는 &#x27;배송완료된 주문상품에 1개&#x27;만 인정된 것만 센다(평점 범위 밖·미구매·중복 리뷰는 보류)</span>
+<span class="c">-- 결과가 없으면 R6-참고에서 원인(리뷰 수 / 평점)을 확인한다</span>
+SELECT p.product_id AS &quot;상품ID&quot;, p.product_name AS &quot;상품명&quot;,
+       count(*) AS &quot;리뷰수&quot;, round(avg(r.rating), 2) AS &quot;평균평점&quot;
+FROM review r
+JOIN order_detail d USING (order_detail_id)
+JOIN product p USING (product_id)
+GROUP BY p.product_id, p.product_name
+HAVING avg(r.rating) &gt;= 4.5 AND count(*) &gt;= 10
+ORDER BY &quot;평균평점&quot; DESC, &quot;리뷰수&quot; DESC;</code></pre>
+<h2 id="r6-참고">R6-참고. 리뷰가 많은 상품 TOP 10 (R6 조건 충족 여부 확인용)</h2>
+<pre><code>SELECT p.product_id AS &quot;상품ID&quot;, p.product_name AS &quot;상품명&quot;,
+       count(*) AS &quot;리뷰수&quot;, round(avg(r.rating), 2) AS &quot;평균평점&quot;,
+       CASE WHEN count(*) &gt;= 10 AND avg(r.rating) &gt;= 4.5 THEN &#x27;충족&#x27;
+            WHEN count(*) &lt; 10 THEN &#x27;리뷰 수 부족&#x27; ELSE &#x27;평점 미달&#x27; END AS &quot;R6 조건&quot;
+FROM review r
+JOIN order_detail d USING (order_detail_id)
+JOIN product p USING (product_id)
+GROUP BY p.product_id, p.product_name
+ORDER BY &quot;리뷰수&quot; DESC, &quot;평균평점&quot; DESC
+LIMIT 10;</code></pre>
+<h2 id="r6-원본비교">R6-원본비교. (참고) 정제 없이 원본 review 로 같은 조건을 뽑으면?</h2>
+<pre><code><span class="c">-- 평점 범위 밖·구매 안 한 리뷰·탈퇴회원 리뷰가 섞여 결과가 부풀려지는지 비교</span>
+SELECT r.product_id AS &quot;상품ID&quot;, count(*) AS &quot;원본 리뷰수&quot;, round(avg(r.rating), 2) AS &quot;원본 평균평점&quot;,
+       count(*) FILTER (WHERE r.rating NOT BETWEEN 1 AND 5) AS &quot;범위 밖 평점 수&quot;
+FROM techmarket.review r
+GROUP BY r.product_id
+HAVING avg(r.rating) &gt;= 4.5 AND count(*) &gt;= 10
+ORDER BY &quot;원본 평균평점&quot; DESC;</code></pre>
+<h2 id="r7">R7. 장바구니에 7일 이상 담겨 있지만 구매하지 않은 상품 TOP 10</h2>
+<pre><code><span class="c">-- 구매하지 않음 = 담은 날 이후 그 회원이 그 상품을 (취소 아닌) 주문한 적이 없음</span>
+WITH stale AS (
+  SELECT c.member_id, c.product_id, c.qty, c.added_at
+  FROM cart c
+  WHERE c.added_at &lt;= current_date - interval &#x27;7 days&#x27;
+    AND NOT EXISTS (SELECT 1 FROM orders o JOIN order_detail d USING (order_id)
+                    WHERE o.member_id = c.member_id AND d.product_id = c.product_id
+                      AND o.order_at &gt;= c.added_at AND o.status &lt;&gt; &#x27;취소&#x27;)
+)
+SELECT p.product_id AS &quot;상품ID&quot;, p.product_name AS &quot;상품명&quot;, p.status AS &quot;상품상태&quot;,
+       count(*) AS &quot;담아둔 회원수&quot;,
+       sum(s.qty) AS &quot;총 수량&quot;,
+       round(avg(current_date - s.added_at::date)) AS &quot;평균 경과일&quot;,
+       sum(s.qty * p.sale_price) AS &quot;잠재 매출(현재 판매가)&quot;
+FROM stale s JOIN product p USING (product_id)
+GROUP BY p.product_id, p.product_name, p.status
+ORDER BY &quot;담아둔 회원수&quot; DESC, &quot;총 수량&quot; DESC, p.product_id
+LIMIT 10;</code></pre></main></div>
+</body></html>

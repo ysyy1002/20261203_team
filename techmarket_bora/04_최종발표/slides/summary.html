@@ -1,0 +1,25 @@
+<section id="summary">
+<p class="eyebrow">한눈에 보기</p>
+<h2 class="title">원본은 규칙이 없었고, 신규 DB는 규칙을 스스로 지킨다</h2>
+<div class="cards" style="flex:1">
+<div class="card rise" style="--i:0">
+<p class="card-text">기존 DB 점검 항목</p>
+<p class="big-accent">90 / 90</p>
+<h3>모든 항목에서 위반 발견</h3>
+<p class="card-text">위반 행 합계 26,833건. PK는 3개 테이블뿐이고 FK·CHECK는 0개였다.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="card-text">신규 DB 데이터 검증</p>
+<p class="big">23 / 23</p>
+<h3>위반 0건</h3>
+<p class="card-text">이관된 데이터에 23개 규칙 쿼리를 돌려 모두 0건.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="card-text">잘못된 입력 시도</p>
+<p class="big">30 / 30</p>
+<h3>모두 DB가 거부</h3>
+<p class="card-text">중복 결제, 결제 없는 배송, 카테고리 순환 등을 실제로 넣어 봤다.</p>
+</div>
+</div>
+<aside>결론부터 말씀드리면, 원본은 90개 점검 항목 전부에서 위반이 나왔습니다. 신규 DB는 이관된 데이터 기준 23개 검증 쿼리가 모두 0건이고, 잘못된 입력 30가지를 일부러 넣어 봤을 때 전부 DB가 거부했습니다. 애플리케이션이 실수해도 DB가 막는 구조입니다.</aside>
+</section>

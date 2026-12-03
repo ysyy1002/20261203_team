@@ -1,0 +1,20 @@
+<section id="changes-2">
+<p class="eyebrow">ERD 수정 ③ 변경 내역 (2/2)</p>
+<h2 class="title">주문·결제·배송·리뷰</h2>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:14%">대상</th><th style="width:36%">기존</th><th style="width:50%">신규</th></tr>
+<tr><td>쿠폰 발급</td><td>coupon_list '1,2,3' (1NF 위반)</td><td>member_coupon 테이블, 쿠폰 1장 = 주문 1건</td></tr>
+<tr><td>주문</td><td>회원 없는 주문, 총액 ≠ 상세 합계</td><td>member_id NOT NULL, 총액 = 합계(지연 트리거)</td></tr>
+<tr><td>할인</td><td>할인 > 총액, 쿠폰 없이 할인</td><td>할인 ≤ 총액, pay_amount 계산 컬럼</td></tr>
+<tr><td>주문 상태</td><td>12가지 표기(3, 5, DONE…), 이력 없음</td><td>8개 상태 + 허용된 흐름만 + 이력 테이블</td></tr>
+<tr><td>주문상품</td><td>수량 0·음수, 소계 불일치, 중복 줄</td><td>qty ≥ 1, subtotal 계산 컬럼, 상품당 한 줄</td></tr>
+<tr><td>결제</td><td>주문당 여러 건, 0원·음수, 카드번호 전체</td><td>주문당 1건, 금액·시각 트리거, card_last4</td></tr>
+<tr><td>환불</td><td>음수 결제로 섞여 있음</td><td>payment_refund(누적 환불 ≤ 결제액)</td></tr>
+<tr><td>배송</td><td>결제 없는 배송, 도착 &lt; 출고</td><td>결제완료 주문만(트리거), 날짜 CHECK</td></tr>
+<tr><td>운송장</td><td>같은 택배사 안에서 중복</td><td>(courier_id, tracking_no) UNIQUE</td></tr>
+<tr><td>리뷰</td><td>안 산 회원, 평점 −1~10, 중복</td><td>주문상품당 1개 + 배송완료 트리거 + 1~5점</td></tr>
+<tr><td>장바구니</td><td>PK 없음, 같은 상품 여러 줄</td><td>PK(회원, 상품) + fn_cart_add(수량 합산)</td></tr>
+<tr><td>중복 저장</td><td>주문자명·상품명·배송주소 복사</td><td>참조로 대체(주문 시점 단가·배송지만 보관)</td></tr>
+</table>
+<aside>나머지 11건입니다. 주문·결제 쪽은 한 테이블 안의 CHECK만으로는 부족해서, 금액·시각·상태처럼 테이블을 넘는 규칙은 다음 장의 트리거로 막았습니다.</aside>
+</section>

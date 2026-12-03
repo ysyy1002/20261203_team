@@ -1,0 +1,19 @@
+<section id="block-2">
+<p class="eyebrow">차단 테스트 (2/3) · 11 / 11 차단</p>
+<h2 class="title">주문·주문 상태·주문상품·결제</h2>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:8%">ID</th><th style="width:44%">시도한 잘못된 입력</th><th style="width:38%">막은 장치</th><th style="width:10%">결과</th></tr>
+<tr><td>B11</td><td>회원 없는 주문</td><td>NOT NULL member_id</td><td>차단</td></tr>
+<tr><td>B12</td><td>총액을 주문상품 합계와 다르게 변경</td><td>지연 트리거 trg_order_total</td><td>차단</td></tr>
+<tr><td>B13</td><td>쿠폰 없이 할인 금액 입력</td><td>CHECK ck_orders_coupon_discount</td><td>차단</td></tr>
+<tr><td>B14</td><td>구매확정 주문을 배송중으로 되돌림</td><td>트리거 trg_order_status_flow</td><td>차단</td></tr>
+<tr><td>B15</td><td>목록에 없는 상태값 'DONE'</td><td>CHECK orders_status_check</td><td>차단</td></tr>
+<tr><td>B16</td><td>주문상품 수량 0</td><td>CHECK qty ≥ 1</td><td>차단</td></tr>
+<tr><td>B17</td><td>같은 주문에 같은 상품 한 줄 더</td><td>UNIQUE (order_id, product_id)</td><td>차단</td></tr>
+<tr class="tbl-hot"><td>B18</td><td>이미 결제된 주문에 두 번째 결제(2배 청구)</td><td>UNIQUE payment.order_id</td><td>차단</td></tr>
+<tr><td>B19</td><td>주문 금액과 다른 결제 금액</td><td>트리거 trg_payment_check</td><td>차단</td></tr>
+<tr><td>B20</td><td>주문보다 이른 결제 시각</td><td>트리거 trg_payment_check</td><td>차단</td></tr>
+<tr><td>B21</td><td>결제 금액 0원</td><td>트리거 trg_payment_check</td><td>차단</td></tr>
+</table>
+<aside>B18(강조 행)은 고객 불만 '2배 청구'에 해당합니다. 원본에서는 같은 주문에 완료 결제가 2건 이상인 경우가 있었고, 신규에서는 주문당 결제를 UNIQUE로 1건만 허용합니다. B12는 커밋 시점에 검사하는 지연 트리거라 테스트에서 SET CONSTRAINTS ALL IMMEDIATE로 즉시 검사하게 했습니다.</aside>
+</section>

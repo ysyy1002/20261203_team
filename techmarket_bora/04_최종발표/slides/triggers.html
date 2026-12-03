@@ -1,0 +1,19 @@
+<section id="triggers">
+<p class="eyebrow">ERD 수정 ⑤ 테이블을 넘는 규칙</p>
+<h2 class="title">트리거 11개가 지키는 규칙</h2>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:34%">트리거</th><th style="width:50%">규칙</th><th style="width:16%">검증</th></tr>
+<tr><td>trg_order_total_o / _d (지연)</td><td>주문 총액 = 주문상품 합계, 상품 1개 이상</td><td>B12, A05</td></tr>
+<tr><td>trg_payment_check</td><td>결제 금액 = 총액 − 할인, 결제 시각 ≥ 주문 시각</td><td>B19, B20</td></tr>
+<tr><td>trg_refund_check</td><td>완료된 결제만 환불, 누적 환불 ≤ 결제액</td><td>B22</td></tr>
+<tr><td>trg_delivery_check</td><td>결제 완료 주문만 배송, 출고일 ≥ 결제일</td><td>B23</td></tr>
+<tr><td>trg_review_check</td><td>배송완료된 주문상품에만 리뷰</td><td>B26</td></tr>
+<tr><td>trg_order_status_flow</td><td>허용된 상태 흐름만(구매확정 → 배송중 불가)</td><td>B14</td></tr>
+<tr><td>trg_order_status_log</td><td>상태가 바뀌면 이력 자동 기록</td><td>A02</td></tr>
+<tr><td>trg_orders_coupon_check</td><td>쿠폰 사용 기간, 최소 주문금액, 할인 한도</td><td>이관 시 확인</td></tr>
+<tr><td>trg_point_apply</td><td>포인트 내역으로 잔액 계산, 음수 잔액 거부</td><td>B03, A03</td></tr>
+<tr><td>trg_product_status</td><td>재고 0 → 자동 품절, 재고 생기면 판매중</td><td>A01</td></tr>
+</table>
+<p class="note" style="margin-top:20px">주문 총액 검사는 커밋 시점에 실행되는 지연 트리거 2개(주문·주문상품 쪽)라 주문과 상품을 한 트랜잭션에 함께 넣을 수 있다.</p>
+<aside>CHECK는 한 행 안만 볼 수 있어서, 다른 테이블 값과 비교해야 하는 규칙은 트리거로 만들었습니다. 오른쪽 열은 다음 장부터 보여드릴 검증 테스트 번호입니다. 쿠폰 검사 트리거는 이관 중에는 잠시 끄고, 대신 이관 SQL에서 같은 조건으로 걸러 보류했습니다.</aside>
+</section>

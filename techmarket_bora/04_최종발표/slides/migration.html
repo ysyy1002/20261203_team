@@ -1,0 +1,33 @@
+<section id="migration">
+<p class="eyebrow">이관 결과</p>
+<h2 class="title">주문 3,000건 중 2,343건은 고치지 않고 보류했다</h2>
+<div style="display:flex;gap:64px">
+<div style="width:720px">
+<table class="tbl">
+<tr class="tbl-head"><th style="width:28%">테이블</th><th style="width:18%;text-align:right">원본</th><th style="width:18%;text-align:right">신규</th><th style="width:18%;text-align:right">삭제</th><th style="width:18%;text-align:right">보류</th></tr>
+<tr class="tbl-hot"><td>orders</td><td style="text-align:right">3,000</td><td style="text-align:right">657</td><td style="text-align:right">0</td><td style="text-align:right">2,343</td></tr>
+<tr><td>order_detail</td><td style="text-align:right">8,870</td><td style="text-align:right">1,702</td><td style="text-align:right">154</td><td style="text-align:right">398</td></tr>
+<tr><td>payment</td><td style="text-align:right">3,220</td><td style="text-align:right">509</td><td style="text-align:right">309</td><td style="text-align:right">122</td></tr>
+<tr><td>delivery</td><td style="text-align:right">2,790</td><td style="text-align:right">373</td><td style="text-align:right">219</td><td style="text-align:right">36</td></tr>
+<tr><td>review</td><td style="text-align:right">1,500</td><td style="text-align:right">62</td><td style="text-align:right">119</td><td style="text-align:right">1,319</td></tr>
+<tr><td>cart</td><td style="text-align:right">1,350</td><td style="text-align:right">869</td><td style="text-align:right">362</td><td style="text-align:right">0</td></tr>
+<tr><td>member</td><td style="text-align:right">500</td><td style="text-align:right">500</td><td style="text-align:right">0</td><td style="text-align:right">38</td></tr>
+<tr><td>product</td><td style="text-align:right">300</td><td style="text-align:right">400</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr>
+<tr><td>coupon</td><td style="text-align:right">50</td><td style="text-align:right">39</td><td style="text-align:right">0</td><td style="text-align:right">11</td></tr>
+<tr><td>category</td><td style="text-align:right">31</td><td style="text-align:right">28</td><td style="text-align:right">1</td><td style="text-align:right">0</td></tr>
+</table>
+<p class="note" style="margin-top:16px">하위 행은 주문이 보류되면 함께 보류된다. product 100건은 주문에만 남은 상품을 복원한 것.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:18px">
+<h3 style="font-size:32px;margin:0 0 8px;color:#0B1F4B">주문 보류 사유</h3>
+<div class="bar-row fade" style="--i:0"><p class="bar-label" style="width:300px">결제 없이 진행된 상태</p><div class="bar-track"><div class="bar-fill hot" style="width:100%"></div></div><p class="bar-val" style="width:90px">871</p></div>
+<div class="bar-row fade" style="--i:1"><p class="bar-label" style="width:300px">총액 ≠ 상품 합계</p><div class="bar-track"><div class="bar-fill" style="width:43.4%"></div></div><p class="bar-val" style="width:90px">378</p></div>
+<div class="bar-row fade" style="--i:2"><p class="bar-label" style="width:300px">없는 쿠폰으로 할인</p><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><p class="bar-val" style="width:90px">261</p></div>
+<div class="bar-row fade" style="--i:3"><p class="bar-label" style="width:300px">존재하지 않는 회원</p><div class="bar-track"><div class="bar-fill" style="width:24.9%"></div></div><p class="bar-val" style="width:90px">217</p></div>
+<div class="bar-row fade" style="--i:4"><p class="bar-label" style="width:300px">허용 안 된 결제수단</p><div class="bar-track"><div class="bar-fill" style="width:23.2%"></div></div><p class="bar-val" style="width:90px">202</p></div>
+<div class="bar-row fade" style="--i:5"><p class="bar-label" style="width:300px">기타 9개 사유</p><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><p class="bar-val" style="width:90px">414</p></div>
+<p class="note" style="margin-top:12px">보류 주문의 원 주문총액 합계: 약 559억 9,094만 원. 금액을 추측해 고치지 않고 정산팀 확인 대상으로 넘긴다.</p>
+</div>
+</div>
+<aside>삭제·수정·보류·경고 결정은 행 단위로 tm_mig.mig_log에 원본 JSON과 함께 남겼습니다(삭제 1,512 / 수정 3,088 / 보류 4,267 / 경고 178). 원본 결제 중 완료 상태가 53%뿐이라 보류 비율이 높습니다. 기타 9개 사유: 할인 > 주문금액 78, 0원·음수 결제 77, 쿠폰 없이 할인 76, 이중 결제 의심 67, 유효한 주문상품 없음 41, 회원 ID 없음 36, 결제가 주문보다 이름 28, 주문 ID 중복 6, 할인 음수 5.</aside>
+</section>

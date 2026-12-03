@@ -1,0 +1,26 @@
+<section id="verify-method" class="dark">
+<p class="eyebrow">무결성 검증</p>
+<h2 class="title">세 가지 방법으로 검증했다</h2>
+<div class="cards" style="flex:1">
+<div class="card rise" style="--i:0">
+<p class="card-text">① 데이터 검증</p>
+<p class="big">23 / 23</p>
+<h3>이관된 데이터 위반 0건</h3>
+<p class="card-text">총액 = 합계, 결제 = 총액 − 할인, 결제 없는 배송 등 23개 규칙을 SELECT로 세어 모두 0건.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="card-text">② 차단 테스트</p>
+<p class="big">30 / 30</p>
+<h3>잘못된 입력 전부 거부</h3>
+<p class="card-text">원본에서 실제로 나온 오류 유형을 일부러 INSERT·UPDATE. 의도한 제약·트리거가 막았는지까지 확인.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="card-text">③ 자동 처리 테스트</p>
+<p class="big">5 / 5</p>
+<h3>트리거가 값을 맞춤</h3>
+<p class="card-text">품절 전환, 상태 이력, 포인트 잔액, 장바구니 수량 합산, 정상 주문 통과.</p>
+</div>
+</div>
+<p class="note" style="margin-top:32px">06_verify_integrity.py · 모든 테스트는 SAVEPOINT 안에서 실행하고 되돌려 데이터는 바뀌지 않는다.</p>
+<aside>검증은 06_verify_integrity.py 한 번 실행으로 재현됩니다. 차단 테스트는 단순히 '오류가 났다'가 아니라, 오류를 낸 제약 이름을 기록해서 의도한 장치가 막았는지 확인했습니다. 실제로 처음에는 쿠폰 소유 검사가 기간 트리거에 먼저 걸리는 등 3건이 다른 장치로 막혀서, 테스트를 고쳐 해당 장치만 검증하도록 했습니다.</aside>
+</section>

@@ -1,0 +1,25 @@
+<section id="assumptions" class="alt">
+<p class="eyebrow">팀 가정과 남은 과제</p>
+<h2 class="title">기획서에 없던 것은 가정으로 정하고 바꿀 수 있게 두었다</h2>
+<div class="cards" style="flex:1">
+<div class="card rise" style="--i:0">
+<h3>팀이 정한 가정</h3>
+<ul style="font-size:26px;line-height:1.5;margin:0;padding-left:32px;color:#16213A">
+<li>등급 기준(최근 1년 구매확정): SILVER 30만 · GOLD 100만 · VIP 500만 원. member_grade 표에서 변경</li>
+<li>상태 코드: 3 = 배송준비, 5 = 배송완료, DONE = 구매확정</li>
+<li>수량 999는 입력 기본값으로 보고 보류</li>
+<li>금액이 안 맞는 주문은 고치지 않고 보류</li>
+</ul>
+</div>
+<div class="card rise" style="--i:1">
+<h3>남은 과제</h3>
+<ul style="font-size:26px;line-height:1.5;margin:0;padding-left:32px;color:#16213A">
+<li>정산팀: 보류 주문 2,343건 확인 후 재이관</li>
+<li>기획: 위 가정 4가지 확정</li>
+<li>개발: 회원·주문 화면에서 DB 오류 메시지를 사용자 문구로 변환</li>
+<li>운영: 06_verify_integrity.py를 배포 전 점검에 포함</li>
+</ul>
+</div>
+</div>
+<aside>가정값은 코드가 아니라 테이블과 이관 함수에 모아 두어서, 기획이 확정되면 해당 값만 바꾸고 05_build_v2.py를 다시 실행하면 됩니다. 보류된 행은 mig_log에 원본 JSON이 남아 있어 정산팀 확인 후 다시 이관할 수 있습니다.</aside>
+</section>

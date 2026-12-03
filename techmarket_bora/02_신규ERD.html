@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신규 ERD (techmarket_v2)</title><style>
+:root{--bg:#f7f6f2;--panel:#fdfdfb;--ink:#16213a;--muted:#4a5568;--line:#d5d9e2;--navy:#0b1f4b;--accent:#c80f55;--code:#eef0f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1729;--panel:#16213a;--ink:#e8ebf2;--muted:#a9b4c8;--line:#2a3a5c;--navy:#9fb7ff;--accent:#ff7aa8;--code:#1c2a48}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--line);font-size:13px}
+nav b{display:block;margin-bottom:8px;color:var(--muted);font-weight:600}
+nav a{display:block;color:var(--ink);text-decoration:none;padding:3px 6px;border-radius:6px}
+nav a:hover{background:var(--code)}
+nav a.l3{padding-left:16px;color:var(--muted)}
+main{padding:40px 48px 80px;min-width:0}
+h1{font-size:32px;line-height:1.25;color:var(--navy);margin:0 0 8px}
+h2{font-size:24px;color:var(--navy);margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:32px 0 8px}
+h4{font-size:16px;margin:28px 0 6px;color:var(--accent)}
+h2,h3,h4{scroll-margin-top:16px}
+p,li{max-width:80ch}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+pre code{background:none;padding:0;font-size:inherit}
+.c{color:#6b7a99;font-style:italic}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel);position:sticky;top:0;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.mermaid{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto;margin:12px 0}
+.meta{color:var(--muted);font-size:14px;margin:0 0 24px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}}
+</style></head>
+<body><div class="wrap"><nav aria-label="목차"><b>목차</b><a class="l2" href="#제약조건-비교">제약조건 비교</a><a class="l2" href="#erd">ERD</a><a class="l2" href="#변경-내역">변경 내역</a><a class="l2" href="#테이블-간-규칙-트리거">테이블 간 규칙(트리거)</a></nav>
+<main><h1>신규 ERD (techmarket_v2)</h1><p class="meta">원본 파일: techmarket/output/02_신규ERD.md · 2026-12-03 생성</p>
+<p>실선 = 실제 FK. <code>||</code> 필수, <code>|o</code> 선택, <code>o{</code> 여러 건, <code>o|</code> 0~1건(UNIQUE FK)</p>
+<h2 id="제약조건-비교">제약조건 비교</h2>
+<div class="tbl"><table><thead><tr><th>항목</th><th class="n">기존 techmarket</th><th class="n">신규 techmarket_v2</th></tr></thead><tbody><tr><td>테이블</td><td class="n">10</td><td class="n">17</td></tr><tr><td>PK</td><td class="n">3</td><td class="n">17</td></tr><tr><td>FK</td><td class="n">0</td><td class="n">20</td></tr><tr><td>UNIQUE</td><td class="n">0</td><td class="n">14</td></tr><tr><td>CHECK</td><td class="n">0</td><td class="n">47</td></tr><tr><td>NOT NULL 컬럼</td><td class="n">3</td><td class="n">86</td></tr><tr><td>트리거</td><td class="n">0</td><td class="n">11</td></tr></tbody></table></div>
+<h2 id="erd">ERD</h2>
+<pre class="mermaid">erDiagram
+  cart {
+    int member_id PK,FK
+    int product_id PK,FK
+    int qty &quot;NOT NULL&quot;
+    timestamp added_at &quot;NOT NULL&quot;
+    timestamp updated_at &quot;NOT NULL&quot;
+  }
+  category {
+    int cat_id PK,UK
+    varchar cat_name UK &quot;NOT NULL&quot;
+    int parent_id FK,UK
+    smallint depth UK &quot;NOT NULL&quot;
+    smallint parent_depth FK
+    boolean is_active &quot;NOT NULL&quot;
+  }
+  coupon {
+    int coupon_id PK
+    varchar coupon_name &quot;NOT NULL&quot;
+    varchar discount_type &quot;NOT NULL&quot;
+    int discount_value &quot;NOT NULL&quot;
+    int min_order_amount &quot;NOT NULL&quot;
+    date start_date &quot;NOT NULL&quot;
+    date end_date &quot;NOT NULL&quot;
+  }
+  courier {
+    smallint courier_id PK
+    varchar courier_name UK &quot;NOT NULL&quot;
+  }
+  delivery {
+    int delivery_id PK
+    int order_id FK,UK &quot;NOT NULL&quot;
+    smallint courier_id FK,UK &quot;NOT NULL&quot;
+    varchar tracking_no UK
+    varchar status &quot;NOT NULL&quot;
+    date ship_date
+    date arrive_date
+  }
+  member {
+    int member_id PK
+    varchar email
+    varchar password_hash &quot;NOT NULL&quot;
+    varchar name &quot;NOT NULL&quot;
+    varchar phone
+    date birth_date
+    varchar address
+    varchar grade_code FK &quot;NOT NULL&quot;
+    int point_balance &quot;NOT NULL&quot;
+    varchar status &quot;NOT NULL&quot;
+    date joined_at &quot;NOT NULL&quot;
+    timestamp withdrawn_at
+  }
+  member_coupon {
+    int member_coupon_id PK,UK
+    int member_id FK,UK &quot;NOT NULL&quot;
+    int coupon_id FK &quot;NOT NULL&quot;
+    timestamp issued_at &quot;NOT NULL&quot;
+  }
+  member_grade {
+    varchar grade_code PK
+    smallint grade_order UK &quot;NOT NULL&quot;
+    bigint min_amount UK &quot;NOT NULL&quot;
+  }
+  order_detail {
+    int order_detail_id PK
+    int order_id FK,UK &quot;NOT NULL&quot;
+    int product_id FK,UK &quot;NOT NULL&quot;
+    int unit_price &quot;NOT NULL&quot;
+    int qty &quot;NOT NULL&quot;
+    bigint subtotal
+  }
+  order_status_history {
+    bigint hist_id PK
+    int order_id FK &quot;NOT NULL&quot;
+    varchar from_status
+    varchar to_status &quot;NOT NULL&quot;
+    timestamp changed_at &quot;NOT NULL&quot;
+    varchar note
+  }
+  orders {
+    int order_id PK
+    int member_id FK &quot;NOT NULL&quot;
+    timestamp order_at &quot;NOT NULL&quot;
+    bigint total_amount &quot;NOT NULL&quot;
+    int member_coupon_id FK,UK
+    bigint discount_amount &quot;NOT NULL&quot;
+    bigint pay_amount
+    varchar status &quot;NOT NULL&quot;
+    varchar receiver_name &quot;NOT NULL&quot;
+    varchar receiver_phone
+    varchar ship_address &quot;NOT NULL&quot;
+  }
+  payment {
+    int pay_id PK
+    int order_id FK,UK &quot;NOT NULL&quot;
+    varchar pay_method &quot;NOT NULL&quot;
+    bigint amount &quot;NOT NULL&quot;
+    timestamp paid_at &quot;NOT NULL&quot;
+    varchar pay_status &quot;NOT NULL&quot;
+    char card_last4
+  }
+  payment_refund {
+    bigint refund_id PK
+    int pay_id FK &quot;NOT NULL&quot;
+    bigint amount &quot;NOT NULL&quot;
+    timestamp refunded_at &quot;NOT NULL&quot;
+    varchar reason &quot;NOT NULL&quot;
+  }
+  point_history {
+    bigint point_hist_id PK
+    int member_id FK &quot;NOT NULL&quot;
+    int change_amount &quot;NOT NULL&quot;
+    int balance_after &quot;NOT NULL&quot;
+    varchar reason &quot;NOT NULL&quot;
+    int order_id FK
+    timestamp created_at &quot;NOT NULL&quot;
+  }
+  product {
+    int product_id PK
+    varchar product_name &quot;NOT NULL&quot;
+    int cat_id FK &quot;NOT NULL&quot;
+    int seller_id FK &quot;NOT NULL&quot;
+    int list_price &quot;NOT NULL&quot;
+    int sale_price &quot;NOT NULL&quot;
+    int stock &quot;NOT NULL&quot;
+    varchar status &quot;NOT NULL&quot;
+    date reg_date &quot;NOT NULL&quot;
+  }
+  review {
+    int review_id PK
+    int order_detail_id FK,UK &quot;NOT NULL&quot;
+    smallint rating &quot;NOT NULL&quot;
+    text content
+    timestamp created_at &quot;NOT NULL&quot;
+  }
+  seller {
+    int seller_id PK
+    varchar seller_name &quot;NOT NULL&quot;
+    timestamp created_at &quot;NOT NULL&quot;
+  }
+  category |o--o{ category : &quot;parent_id, parent_depth&quot;
+  category ||--o{ product : &quot;cat_id&quot;
+  coupon ||--o{ member_coupon : &quot;coupon_id&quot;
+  courier ||--o{ delivery : &quot;courier_id&quot;
+  member ||--o{ cart : &quot;member_id&quot;
+  member ||--o{ member_coupon : &quot;member_id&quot;
+  member ||--o{ orders : &quot;member_id&quot;
+  member ||--o{ point_history : &quot;member_id&quot;
+  member_coupon |o--o| orders : &quot;member_coupon_id, member_id&quot;
+  member_grade ||--o{ member : &quot;grade_code&quot;
+  order_detail ||--o| review : &quot;order_detail_id&quot;
+  orders ||--o| delivery : &quot;order_id&quot;
+  orders ||--o{ order_detail : &quot;order_id&quot;
+  orders ||--o{ order_status_history : &quot;order_id&quot;
+  orders ||--o| payment : &quot;order_id&quot;
+  orders |o--o{ point_history : &quot;order_id&quot;
+  payment ||--o{ payment_refund : &quot;pay_id&quot;
+  product ||--o{ cart : &quot;product_id&quot;
+  product ||--o{ order_detail : &quot;product_id&quot;
+  seller ||--o{ product : &quot;seller_id&quot;</pre>
+<h2 id="변경-내역">변경 내역</h2>
+<div class="tbl"><table><thead><tr><th>대상</th><th>기존</th><th>신규</th></tr></thead><tbody><tr><td>키·관계</td><td>PK 3개 테이블만, FK 0개</td><td>모든 테이블 PK, 모든 관계 FK(복합 FK 포함)</td></tr><tr><td>날짜·금액 타입</td><td>VARCHAR(형식 5종 혼재), 가격 &#x27;12,000원&#x27;</td><td>DATE / TIMESTAMP / INT·BIGINT</td></tr><tr><td>회원 이메일</td><td>중복·형식 오류 허용</td><td>lower(email) UNIQUE + 형식 CHECK</td></tr><tr><td>비밀번호</td><td>원문 저장</td><td>bcrypt 해시만 허용(CHECK), 로그인 함수 fn_login</td></tr><tr><td>등급</td><td>VARCHAR 자유 입력(한글·소문자)</td><td>member_grade 기준표 FK(BRONZE/SILVER/GOLD/VIP + 기준금액)</td></tr><tr><td>포인트</td><td>VARCHAR 잔액만(&#x27;3,978P&#x27;, 음수)</td><td>point_balance ≥ 0 + point_history(적립·사용 내역, 트리거로 잔액 유지)</td></tr><tr><td>탈퇴</td><td>is_deleted Y/N/1/0/NULL</td><td>status ACTIVE/LOCKED/WITHDRAWN, 탈퇴는 로그인 불가·주문 보관</td></tr><tr><td>카테고리</td><td>중복 ID, 순환, 없는 부모</td><td>(parent_id, parent_depth) 복합 FK + depth 1~3 → 순환·4단계 구조적 차단</td></tr><tr><td>판매자</td><td>product.seller_name 문자열(공백 변형)</td><td>seller 테이블 + 공백 제거 이름 UNIQUE</td></tr><tr><td>상품</td><td>판매가&gt;정가, 재고 음수, 상태 6종</td><td>CHECK(0&lt;판매가≤정가, 재고≥0) + 재고 0 ⇔ 품절 트리거</td></tr><tr><td>쿠폰</td><td>할인유형 5종 표기, 150%·-10%, 시작&gt;종료</td><td>RATE/AMOUNT, 정률 1~100, 시작≤종료 CHECK</td></tr><tr><td>쿠폰 발급</td><td>member.coupon_list &#x27;1,2,3&#x27; (1NF 위반)</td><td>member_coupon 테이블, 주문의 member_coupon_id UNIQUE(1장=1주문)</td></tr><tr><td>주문</td><td>회원 없는 주문, 총액≠상세합, 할인&gt;총액</td><td>member_id NOT NULL FK, 총액=상세합(지연 트리거), 할인≤총액, 결제금액 계산 컬럼</td></tr><tr><td>주문 상태</td><td>12가지 표기(3, 5, DONE…), 이력 없음</td><td>8개 상태 CHECK + 허용된 흐름만(트리거) + order_status_history</td></tr><tr><td>주문상품</td><td>수량 0·음수, 소계 불일치, 같은 상품 여러 줄</td><td>qty ≥ 1, subtotal 계산 컬럼, (order_id, product_id) UNIQUE</td></tr><tr><td>결제</td><td>주문당 여러 건, 금액 0·음수, 카드번호 전체</td><td>order_id UNIQUE, amount&gt;0, 결제액=총액−할인·결제시각≥주문시각(트리거), card_last4</td></tr><tr><td>환불</td><td>없음(음수 결제로 혼재)</td><td>payment_refund 테이블(누적 환불 ≤ 결제액)</td></tr><tr><td>배송</td><td>주문당 여러 건, 결제 없는 배송, 도착&lt;출고</td><td>order_id UNIQUE, 결제완료 주문만(트리거), 날짜 CHECK, courier FK</td></tr><tr><td>운송장</td><td>같은 택배사 안 중복</td><td>(courier_id, tracking_no) UNIQUE</td></tr><tr><td>리뷰</td><td>구매 안 한 회원·평점 -1~10·중복</td><td>order_detail_id UNIQUE FK(산 상품에 1번) + 배송완료 트리거 + 평점 1~5</td></tr><tr><td>장바구니</td><td>PK 없음, 같은 상품 여러 줄, 수량 0</td><td>PK(member_id, product_id) + qty ≥ 1 + fn_cart_add(수량 합산)</td></tr><tr><td>중복 저장</td><td>주문자명·상품명·작성자명·카테고리명·배송주소</td><td>참조로 대체. 주문 시점 값(단가·수령인·배송지)만 주문에 보관</td></tr></tbody></table></div>
+<h2 id="테이블-간-규칙-트리거">테이블 간 규칙(트리거)</h2>
+<div class="tbl"><table><thead><tr><th>트리거</th><th>규칙</th></tr></thead><tbody><tr><td>trg_product_status</td><td>재고 0 → 자동 품절, 재고 생기면 판매중</td></tr><tr><td>trg_point_apply</td><td>포인트 내역 입력 시 잔액 계산·반영(음수 잔액 거부)</td></tr><tr><td>trg_orders_coupon_check</td><td>쿠폰 사용기간·최소주문금액·할인 한도</td></tr><tr><td>trg_order_status_flow / _log</td><td>허용된 상태 흐름만, 변경 이력 자동 기록</td></tr><tr><td>trg_order_total_o / _d (지연)</td><td>주문 총액 = 주문상품 합계, 상품 1개 이상</td></tr><tr><td>trg_payment_check</td><td>결제 금액 = 총액 − 할인, 결제 시각 ≥ 주문 시각</td></tr><tr><td>trg_refund_check</td><td>완료 결제만 환불, 누적 환불 ≤ 결제액</td></tr><tr><td>trg_delivery_check</td><td>결제 완료 주문만 배송, 출고일 ≥ 결제일</td></tr><tr><td>trg_review_check</td><td>배송완료(구매확정)된 주문상품만 리뷰</td></tr></tbody></table></div>
+<p>기존과 나란히 비교: <code>erd_compare.html</code> (브라우저로 열기, 인터넷 연결 필요: Mermaid CDN)</p></main></div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'strict',er:{useMaxWidth:false}});</script></body></html>
