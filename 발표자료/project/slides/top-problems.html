@@ -1,0 +1,6 @@
+<section id="top-problems">
+<p class="eyebrow">진단 2</p>
+<h2>규칙 위반 대표 사례</h2>
+<table class="tbl small"><tr><th>영역</th><th>문제</th><th class="num">건수</th><th>해결 방안</th></tr><tr><td>회원</td><td>이메일 중복</td><td class='num hl'>66건</td><td>email UNIQUE NOT NULL / 먼저 등록된 회원만 이관, 나머지 보류</td></tr><tr><td>회원</td><td>비밀번호 원문 저장</td><td class='num hl'>500건</td><td>password_hash 칸으로 변경, 해시로만 저장</td></tr><tr><td>쿠폰</td><td>정률 150%·120%·-10%</td><td class='num hl'>4건</td><td>CHECK(정률 1~100) / 보류</td></tr><tr><td>결제</td><td>주문 1건에 결제 여러 건</td><td class='num hl'>265건</td><td>payment.order_id UNIQUE + 환불은 refund 테이블</td></tr><tr><td>결제</td><td>카드번호 전체 저장</td><td class='num hl'>1,176건</td><td>card_last4 CHAR(4)만</td></tr><tr><td>배송</td><td>운송장 번호 중복</td><td class='num hl'>27건</td><td>UNIQUE(courier_id, tracking_no)</td></tr><tr><td>배송</td><td>도착일 < 출고일</td><td class='num hl'>186건</td><td>CHECK(arrived_at >= shipped_at)</td></tr><tr><td>리뷰</td><td>평점 -1·0·6~10</td><td class='num hl'>232건</td><td>CHECK(rating BETWEEN 1 AND 5)</td></tr><tr><td>리뷰</td><td>구매·배송완료 근거 없는 리뷰</td><td class='num hl'>1,184건</td><td>order_item FK + 구매 확인 트리거</td></tr></table>
+<aside>전체 60개 중 규칙 위반이 분명하고 건수가 큰 것을 골랐습니다.</aside>
+</section>

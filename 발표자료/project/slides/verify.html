@@ -1,0 +1,10 @@
+<section id="verify" class="dark">
+<p class="eyebrow">무결성 검증 결과 · 5_verify.sql</p>
+<h2 style="color:#F6F4EF">이관된 데이터는 규칙 위반 0건, 위반 시도는 전부 차단</h2>
+<div class="row">
+<div class="card fade-up" style="background:#22304F"><p class="big" style="color:#F0A46B">27<span class="unit">/27</span></p><h3 style="color:#F6F4EF">위반 0건</h3><p style="color:#C9D1E0">이메일 중복 · 총액 ≠ 합계 · 결제 없는 배송 · 평점 범위 등 27가지 조회</p></div>
+<div class="card fade-up d1" style="background:#22304F;border-top-color:#7FA6E6"><p class="big" style="color:#7FA6E6">24<span class="unit">/24</span></p><h3 style="color:#F6F4EF">차단</h3><p style="color:#C9D1E0">같은 이메일 가입 · 정률 150% · 쿠폰 재사용 · 휴대폰 결제 · 사지 않은 상품 리뷰 등 24가지를 일부러 넣어 봄</p></div>
+</div>
+<p class="note" style="color:#9AA4B8">B 시험은 SAVEPOINT 안에서 실행 후 되돌려 데이터는 바뀌지 않음</p>
+<aside>예: 같은 이메일로 가입하면 member_email_key 위반, 결제 안 된 주문에 배송을 넣으면 delivery_order_id_fkey 위반으로 막힙니다.</aside>
+</section>
